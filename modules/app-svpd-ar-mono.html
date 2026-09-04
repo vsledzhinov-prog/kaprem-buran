@@ -1,0 +1,748 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>СВПД · Кросс-проверка АР · Тюленева 3</title>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#ffffff;--bg2:#fafafa;--bg3:#f4f4f4;--bg4:#ededed;
+  --b:#e4e4e4;--b2:#d0d0d0;--b3:#b4b4b4;
+  --t:#0a0a0a;--t2:#5c5c5c;--t3:#8f8f8f;
+  --teal:#0a0a0a;--teal2:#0a0a0a;
+  --blue:#0a0a0a;--cyan:#0a0a0a;
+  --green:#0a0a0a;--amber:#0a0a0a;--red:#a81f12;--purple:#0a0a0a;--orange:#0a0a0a;
+}
+html,body{height:100%;background:var(--bg);color:var(--t);
+  font-family:'Golos Text',sans-serif;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;padding:7px 10px}
+
+/* TOP */
+.topbar{width:1280px;display:flex;align-items:center;gap:10px;margin-bottom:7px;flex-shrink:0}
+.logo{font-family:'Golos Text',sans-serif;font-size:11px;font-weight:900;color:var(--teal);
+  display:flex;align-items:center;gap:6px}
+.logo-box{width:24px;height:24px;background:#0a0a0a;
+  border-radius:5px;display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:900;color:#ffffff;font-family:'JetBrains Mono',monospace}
+.top-sep{width:1px;height:16px;background:var(--b2)}
+.top-sub{font-size:9px;color:var(--t3);font-family:'JetBrains Mono',monospace}
+.top-sp{flex:1}
+.top-badge{font-size:8px;font-weight:700;padding:3px 9px;border-radius:6px;
+  font-family:'JetBrains Mono',monospace;border:1px solid}
+.tb-teal{background:rgba(10,10,10,0.06);border-color:rgba(10,10,10,0.18);color:var(--teal)}
+.tb-amber{background:rgba(10,10,10,0.06);border-color:rgba(10,10,10,0.18);color:var(--amber)}
+
+/* CANVAS */
+.canvas{width:1280px;flex:1;min-height:0;display:flex;gap:7px}
+
+/* ── LEFT: WORK ITEMS LIST ── */
+.col-left{width:310px;flex-shrink:0;display:flex;flex-direction:column;gap:7px}
+.panel{background:var(--bg2);border:1px solid var(--b2);border-radius:11px;overflow:hidden;display:flex;flex-direction:column}
+.ph{padding:7px 11px 6px;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:7px;flex-shrink:0}
+.ph-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.ph-title{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;font-family:'JetBrains Mono',monospace}
+.ph-cnt{margin-left:auto;font-size:8px;color:var(--t3);font-family:'JetBrains Mono',monospace}
+
+/* SECTION tabs */
+.sec-tabs{display:flex;border-bottom:1px solid var(--b);flex-shrink:0}
+.stab{flex:1;padding:5px 0;font-size:8px;font-weight:700;cursor:pointer;text-align:center;
+  color:var(--t3);border-bottom:2px solid transparent;transition:all .14s;
+  font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.5px}
+.stab.on{color:var(--teal);border-bottom-color:var(--teal)}
+
+.work-list{flex:1;overflow-y:auto;padding:5px}
+.work-item{padding:6px 9px;border-radius:8px;cursor:pointer;transition:all .13s;
+  margin-bottom:3px;border:1.5px solid transparent;position:relative}
+.work-item:hover{background:var(--bg3)}
+.work-item.sel{background:rgba(10,10,10,0.048);border-color:rgba(10,10,10,0.15)}
+.work-item.ok{border-left:3px solid var(--green)}
+.work-item.warn{border-left:3px solid var(--amber)}
+.work-item.err{border-left:3px solid var(--red)}
+.work-item.miss{border-left:3px solid rgba(168,31,18,.5);opacity:.7}
+.wi-top{display:flex;align-items:flex-start;gap:7px;margin-bottom:4px}
+.wi-num{font-size:7.5px;font-weight:700;font-family:'JetBrains Mono',monospace;
+  color:var(--t3);width:18px;flex-shrink:0;margin-top:1px}
+.wi-name{font-size:9px;font-weight:700;line-height:1.35;flex:1;min-width:0}
+.wi-status{font-size:8px;flex-shrink:0;margin-top:1px}
+/* Dots row: ДВ / ТЗК / ПЗ / ГЧ */
+.wi-dots{display:flex;gap:4px;padding-left:25px;margin-top:3px}
+.wd{width:14px;height:14px;border-radius:3px;display:flex;align-items:center;
+  justify-content:center;font-size:7.5px;font-weight:700;font-family:'JetBrains Mono',monospace;
+  border:1px solid}
+.wd.ok{background:rgba(10,10,10,0.072);border-color:rgba(10,10,10,0.18);color:var(--green)}
+.wd.warn{background:rgba(10,10,10,0.072);border-color:rgba(10,10,10,0.18);color:var(--amber)}
+.wd.err{background:rgba(168,31,18,.12);border-color:rgba(168,31,18,.3);color:var(--red)}
+.wd.miss{background:rgba(255,255,255,.03);border-color:var(--b2);color:var(--t3)}
+.wd-lbl{font-size:6.5px;color:var(--t3);font-family:'JetBrains Mono',monospace;
+  margin-left:1px;align-self:center}
+
+/* Stats mini */
+.stats-mini{display:flex;gap:5px;padding:7px}
+.sm-item{flex:1;background:var(--bg3);border-radius:7px;padding:5px 7px;text-align:center;border:1px solid var(--b)}
+.sm-v{font-size:15px;font-weight:900;font-family:'Golos Text',sans-serif}
+.sm-l{font-size:7px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-top:1px}
+
+/* ── CENTER: MATRIX ── */
+.col-center{flex:1;display:flex;flex-direction:column;gap:7px}
+
+/* Matrix panel */
+.matrix-wrap{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.matrix-hdr{display:grid;padding:0 10px;flex-shrink:0}
+.mhdr-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:6px 4px;border-bottom:1px solid var(--b)}
+.mhdr-icon{font-size:16px;margin-bottom:2px}
+.mhdr-title{font-size:8px;font-weight:800;text-align:center;line-height:1.3}
+.mhdr-sub{font-size:7px;color:var(--t3);font-family:'JetBrains Mono',monospace;text-align:center}
+.mhdr-badge{font-size:7px;font-weight:700;padding:1px 5px;border-radius:3px;
+  font-family:'JetBrains Mono',monospace;margin-top:3px}
+
+.matrix-scroll{flex:1;overflow-y:auto;padding:0 10px 8px}
+.matrix-row{display:grid;margin-bottom:4px;align-items:center;cursor:pointer;
+  border-radius:7px;padding:3px 0;transition:background .12s;position:relative}
+.matrix-row:hover{background:rgba(255,255,255,.02)}
+.matrix-row.sel{background:rgba(10,10,10,0.036)}
+.matrix-row.header-row{cursor:default;font-size:7.5px;font-weight:700;
+  text-transform:uppercase;letter-spacing:1px;color:var(--t3);
+  font-family:'JetBrains Mono',monospace;padding:8px 0 5px;
+  border-top:1px solid var(--b);margin-top:6px}
+.matrix-row.header-row:first-child{border-top:none;margin-top:0}
+
+.mr-name{padding:0 4px;font-size:9px;font-weight:600;line-height:1.35;color:var(--t)}
+.mr-cell{display:flex;align-items:center;justify-content:center}
+.mc{width:34px;height:28px;border-radius:5px;display:flex;align-items:center;
+  justify-content:center;font-size:12px;border:1px solid;transition:all .15s}
+.mc.ok{background:rgba(10,10,10,0.06);border-color:rgba(10,10,10,0.15)}
+.mc.warn{background:rgba(10,10,10,0.06);border-color:rgba(10,10,10,0.15)}
+.mc.err{background:rgba(168,31,18,.1);border-color:rgba(168,31,18,.25)}
+.mc.miss{background:rgba(255,255,255,.02);border-color:var(--b);color:var(--t3)}
+.mc.na{background:transparent;border-color:transparent}
+
+/* Bottom: issues summary */
+.issues-bar{border-top:1px solid var(--b);padding:7px 10px;flex-shrink:0;display:flex;gap:8px;align-items:center}
+.ib-item{display:flex;align-items:center;gap:5px;font-size:9px}
+.ib-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* ── RIGHT: DETAIL ── */
+.col-right{width:290px;flex-shrink:0;display:flex;flex-direction:column;gap:7px}
+
+/* Detail panel */
+.detail-panel{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.dp-title{font-size:11px;font-weight:800;color:var(--t);line-height:1.35}
+.dp-sub{font-size:8px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin-top:2px}
+.dp-body{flex:1;overflow-y:auto;padding:8px 10px}
+
+/* Source blocks */
+.src-block{background:var(--bg3);border-radius:8px;margin-bottom:6px;overflow:hidden;border:1px solid var(--b)}
+.sb-hdr{padding:6px 10px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.sb-hdr:hover{background:rgba(255,255,255,.02)}
+.sb-icon{font-size:15px;flex-shrink:0}
+.sb-title{font-size:9px;font-weight:800;flex:1}
+.sb-badge{font-size:8px;font-weight:700;padding:2px 6px;border-radius:5px;
+  font-family:'JetBrains Mono',monospace}
+.sb-badge.ok{background:rgba(10,10,10,0.072);color:var(--green)}
+.sb-badge.warn{background:rgba(10,10,10,0.072);color:var(--amber)}
+.sb-badge.err{background:rgba(168,31,18,.12);color:var(--red)}
+.sb-badge.miss{background:rgba(255,255,255,.04);color:var(--t3)}
+.sb-body{padding:0 10px 8px;display:none;font-size:8.5px;line-height:1.55;color:var(--t2)}
+.sb-body.open{display:block}
+.sb-found{color:var(--green);font-weight:600;margin-bottom:3px}
+.sb-notfound{color:var(--red);font-weight:600;margin-bottom:3px}
+.sb-warn{color:var(--amber);font-weight:600;margin-bottom:3px}
+.sb-ref{font-family:'JetBrains Mono',monospace;font-size:7.5px;color:var(--t3);margin-top:4px}
+.sb-quote{background:rgba(255,255,255,.03);border-left:2px solid var(--teal);
+  padding:4px 8px;border-radius:0 4px 4px 0;margin:4px 0;font-size:8px;color:var(--t2);line-height:1.5;font-style:italic}
+
+/* AI summary */
+.ai-box{background:rgba(10,10,10,0.036);border:1px solid rgba(10,10,10,0.12);
+  border-radius:8px;padding:8px 10px;flex-shrink:0}
+.aib-title{font-size:9px;font-weight:800;color:var(--teal);margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.aib-item{display:flex;align-items:flex-start;gap:6px;margin-bottom:4px;font-size:8.5px;color:var(--t2);line-height:1.4}
+.aib-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:3px}
+
+/* scroll */
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.fi{animation:fi .2s ease both}
+</style>
+<style id="mono-skin">
+/* ── mono skin ── */
+*{border-radius:0!important;text-shadow:none!important}
+html{background:#ffffff}
+::selection{background:#0a0a0a;color:#ffffff}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#d0d0d0}::-webkit-scrollbar-track{background:transparent}
+i[class^=mi-],i[class*=" mi-"]{display:inline-block;width:1em;height:1em;vertical-align:-.15em;background:currentColor;-webkit-mask:var(--mi) center/contain no-repeat;mask:var(--mi) center/contain no-repeat;font-style:normal}
+.mi-bulb{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M9%2018h6M10%2021h4M8%2013a5%205%200%201%201%208%200c-1%201-2%202-2%203H10c0-1-1-2-2-3z%22/%3E%3C/svg%3E")}
+.mi-check{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22m5%2012%204.5%204.5L19%207%22/%3E%3C/svg%3E")}
+.mi-clip{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%225%22%20y=%224%22%20width=%2214%22%20height=%2217%22/%3E%3Cpath%20d=%22M9%204V2h6v2M8%2010h8M8%2014h8M8%2018h5%22/%3E%3C/svg%3E")}
+.mi-cpu{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%226%22%20y=%226%22%20width=%2212%22%20height=%2212%22/%3E%3Crect%20x=%2210%22%20y=%2210%22%20width=%224%22%20height=%224%22/%3E%3Cpath%20d=%22M9%202v4M15%202v4M9%2018v4M15%2018v4M2%209h4M2%2015h4M18%209h4M18%2015h4%22/%3E%3C/svg%3E")}
+.mi-doc{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M6%202h8l5%205v15H6z%22/%3E%3Cpath%20d=%22M14%202v5h5M9%2012h6M9%2016h6%22/%3E%3C/svg%3E")}
+.mi-note{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M4%2020h16M4%204h11v5h5v11H4z%22/%3E%3Cpath%20d=%22M15%204l5%205M8%2012h8M8%2016h6%22/%3E%3C/svg%3E")}
+.mi-ruler{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M3%2017%2017%203l4%204L7%2021z%22/%3E%3Cpath%20d=%22m14%206%201.5%201.5M11%209l1.5%201.5M8%2012l1.5%201.5%22/%3E%3C/svg%3E")}
+.mi-search{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2210.5%22%20cy=%2210.5%22%20r=%226.5%22/%3E%3Cpath%20d=%22M15.5%2015.5%2021%2021%22/%3E%3C/svg%3E")}
+.mi-warn{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M12%203%202%2021h20z%22/%3E%3Cpath%20d=%22M12%2010v5M12%2018v.5%22/%3E%3C/svg%3E")}
+.mi-x{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M6%206l12%2012M18%206%206%2018%22/%3E%3C/svg%3E")}</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><div class="logo-box">АР</div>СВПД</div>
+  <div class="top-sep"></div>
+  <div class="top-sub">Кросс-проверка раздела АР · ПКРД-001837-25 · Тюленева 3 · ЮЗАО</div>
+  <div class="top-sp"></div>
+  <span class="top-badge tb-teal">ООО «РЭО Сервис Плюс» · ГИП Рябчун А.Н.</span>
+  <span class="top-badge tb-amber">ФКР Москвы · Смирнова Е.В.</span>
+</div>
+
+<div class="canvas">
+
+  <!-- ── LEFT ── -->
+  <div class="col-left">
+    <div class="panel" style="flex:1;min-height:0">
+      <div class="ph">
+        <div class="ph-dot" style="background:var(--teal)"></div>
+        <div class="ph-title" style="color:var(--teal)">Виды работ · АР</div>
+        <div class="ph-cnt" id="wlCnt">22 позиции</div>
+      </div>
+      <div class="sec-tabs">
+        <div class="stab on" onclick="setSection('all',this)">Все</div>
+        <div class="stab" onclick="setSection('facade',this)">Фасад</div>
+        <div class="stab" onclick="setSection('loggia',this)">Лоджии</div>
+        <div class="stab" onclick="setSection('roof',this)">Кровля</div>
+      </div>
+      <div class="work-list" id="workList"></div>
+    </div>
+    <div class="panel">
+      <div class="ph">
+        <div class="ph-dot" style="background:var(--teal)"></div>
+        <div class="ph-title" style="color:var(--teal)">Итог проверки</div>
+      </div>
+      <div class="stats-mini">
+        <div class="sm-item"><div class="sm-v" style="color:var(--green)" id="sOk">14</div><div class="sm-l">Совпадают</div></div>
+        <div class="sm-item"><div class="sm-v" style="color:var(--amber)" id="sWarn">5</div><div class="sm-l">Расхождение</div></div>
+        <div class="sm-item"><div class="sm-v" style="color:var(--red)" id="sErr">3</div><div class="sm-l">Отсутствует</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CENTER: MATRIX ── -->
+  <div class="col-center">
+    <div class="panel" style="flex:1;min-height:0">
+      <div class="ph">
+        <div class="ph-dot" style="background:var(--purple)"></div>
+        <div class="ph-title" style="color:var(--purple)">Матрица соответствия — 4 источника</div>
+        <div class="ph-cnt" id="matrixCnt">22 вида работ</div>
+      </div>
+      <!-- Column headers -->
+      <div class="matrix-hdr" id="matrixHdr" style="grid-template-columns: 1fr 90px 90px 90px 90px">
+        <div class="mhdr-cell" style="align-items:flex-start;padding-left:4px">
+          <div style="font-size:8px;font-weight:700;color:var(--t3)">ВИД РАБОТ</div>
+        </div>
+        <div class="mhdr-cell">
+          <div class="mhdr-icon"><i class=mi-clip></i></div>
+          <div class="mhdr-title">ДВ</div>
+          <div class="mhdr-sub">Дефектная<br>ведомость</div>
+          <span class="mhdr-badge" style="background:rgba(10,10,10,0.06);border:1px solid rgba(10,10,10,0.15);color:var(--amber)">Основание</span>
+        </div>
+        <div class="mhdr-cell">
+          <div class="mhdr-icon"><i class=mi-note></i></div>
+          <div class="mhdr-title">ТЗК</div>
+          <div class="mhdr-sub">Тех. задание<br>на КР</div>
+          <span class="mhdr-badge" style="background:rgba(10,10,10,0.06);border:1px solid rgba(10,10,10,0.15);color:var(--purple)">Задание</span>
+        </div>
+        <div class="mhdr-cell">
+          <div class="mhdr-icon"><i class=mi-doc></i></div>
+          <div class="mhdr-title">ПЗ</div>
+          <div class="mhdr-sub">Пояснительная<br>записка АР</div>
+          <span class="mhdr-badge" style="background:rgba(10,10,10,0.06);border:1px solid rgba(10,10,10,0.15);color:var(--blue)">Текст АР</span>
+        </div>
+        <div class="mhdr-cell">
+          <div class="mhdr-icon"><i class=mi-ruler></i></div>
+          <div class="mhdr-title">ГЧ</div>
+          <div class="mhdr-sub">Графическая<br>часть АР</div>
+          <span class="mhdr-badge" style="background:rgba(10,10,10,0.06);border:1px solid rgba(10,10,10,0.15);color:var(--cyan)">Чертежи</span>
+        </div>
+      </div>
+      <div class="matrix-scroll" id="matrixScroll"></div>
+      <div class="issues-bar">
+        <div class="ib-item"><div class="ib-dot" style="background:var(--green)"></div>Совпадает во всех</div>
+        <div class="ib-item"><div class="ib-dot" style="background:var(--amber)"></div>Расхождение / уточнить</div>
+        <div class="ib-item"><div class="ib-dot" style="background:var(--red)"></div>Отсутствует в источнике</div>
+        <div class="ib-item"><div class="ib-dot" style="background:var(--b2)"></div>Не применимо</div>
+        <div style="flex:1"></div>
+        <div style="font-size:8px;color:var(--t3);font-family:'JetBrains Mono',monospace" id="issueCount">8 расхождений найдено</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RIGHT: DETAIL ── -->
+  <div class="col-right">
+    <div class="panel detail-panel">
+      <div class="ph">
+        <div class="ph-dot" style="background:var(--amber);animation:blink 1.5s infinite"></div>
+        <div class="ph-title" style="color:var(--amber)" id="detailHdr">Детальная проверка</div>
+      </div>
+      <div class="dp-body" id="detailBody">
+        <div style="text-align:center;padding:30px 10px;color:var(--t3)">
+          <div style="font-size:32px;margin-bottom:8px;opacity:.3"><i class=mi-search></i></div>
+          <div style="font-size:10px;font-weight:700;color:var(--t2);margin-bottom:4px">Выберите вид работ</div>
+          <div style="font-size:9px;line-height:1.5">Нажмите на строку матрицы или на позицию в списке слева</div>
+        </div>
+      </div>
+    </div>
+    <div class="ai-box fi">
+      <div class="aib-title"><i class=mi-cpu></i> ИИ-анализ · Ключевые расхождения</div>
+      <div class="aib-item">
+        <div class="aib-dot" style="background:var(--red)"></div>
+        <div>Высота этажа в ПЗ (2,80м) <b style="color:var(--amber)">≠</b> ТО (2,76м). Отметки фасада требуют пересчёта.</div>
+      </div>
+      <div class="aib-item">
+        <div class="aib-dot" style="background:var(--amber)"></div>
+        <div>Армирующий слой торцов лоджий упомянут в ПЗ, но на листах 6–7 ГЧ отдельно не выделен.</div>
+      </div>
+      <div class="aib-item">
+        <div class="aib-dot" style="background:var(--amber)"></div>
+        <div>Водоотводящие лотки указаны в ТЗК и ДВ, в ПЗ присутствуют, на чертежах — нет маркировки.</div>
+      </div>
+      <div class="aib-item">
+        <div class="aib-dot" style="background:var(--green)"></div>
+        <div>Замена оконных блоков ОК-1/ОК-2: все 4 источника — <b style="color:var(--green)">совпадают</b>.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ══════════ ДАННЫЕ ══════════
+// Источники: ДВ (дефектная ведомость), ТЗК (техзадание), ПЗ (пояснительная), ГЧ (чертежи АР)
+// Статусы: ok=✓, warn=<i class=mi-warn></i>, err=✗, miss=—, na=нет
+// Данные взяты из реального тома АР ПКРД-001837-25 (Тюленева 3)
+
+const WORKS = [
+  // ── ФАСАД ──
+  { id:'f1', sec:'facade', section:'Фасад', name:'Простукивание плитки стен фасада и цоколя',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'ok',
+    detail:{
+      dv:{st:'ok', text:'п.1 ДВ: «Отслоение керамической плитки фасада в зонах 2–5 этажей. Площадь 6 000 м²»', ref:'ДВ лист 2, поз. 1–3'},
+      tzk:{st:'ok', text:'ТЗК раздел 3.2: «Простукивание облицовки фасада, устройство насечек, промывка поверхности»', ref:'ТЗК п.3.2'},
+      pz:{st:'ok', text:'ПЗ лист 3: «Простукивание плитки стен фасада и цоколя, устройство насечек, промывка»', ref:'ПКРД-001837-25-АР-ТЧ лист 3'},
+      gc:{st:'ok', text:'Листы 6, 7 (фасады 1–29 и 29–1): условное обозначение «простукивание» указано в экспликации', ref:'ПКРД-001837-25-АР-ГЧ лист 6–7'},
+    }
+  },
+  { id:'f2', sec:'facade', section:'Фасад', name:'Антигрибковая обработка стен фасада (30%)',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'warn',
+    detail:{
+      dv:{st:'ok', text:'ДВ: зоны грибкового поражения отмечены — 30% от площади фасада (1 800 м²)', ref:'ДВ лист 2, поз. 4'},
+      tzk:{st:'ok', text:'ТЗК: «Локальная антигрибковая обработка 30% площади поверхности фасада»', ref:'ТЗК п.3.2.1'},
+      pz:{st:'ok', text:'ПЗ: «Локальная антигрибковая обработка стен фасада, цоколя и надстроек (30%)»', ref:'ПКРД-001837-25-АР-ТЧ лист 3'},
+      gc:{st:'warn', text:'На чертежах (листы 6–8) процент обработки не указан. В экспликации — только вид работы без уточнения зон', ref:'ПКРД-001837-25-АР-ГЧ листы 6–8', issue:'Рекомендуется добавить штриховку зон антигрибковой обработки на чертежах фасадов'},
+    }
+  },
+  { id:'f3', sec:'facade', section:'Фасад', name:'Восстановление геометрии углов панелей',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'ok',
+    detail:{
+      dv:{st:'ok', text:'ДВ: скосы и сколы угловых профилей — 214 п.м. по периметру здания', ref:'ДВ лист 2, поз. 7'},
+      tzk:{st:'ok', text:'ТЗК: «Восстановление геометрии углов: грунтовка адгезионная, профиль ПВХ, затирка штукатурно-клеевой смесью»', ref:'ТЗК п.3.2.3'},
+      pz:{st:'ok', text:'ПЗ: «Восстановление геометрии углов стеновых панелей фасадов и цоколя»', ref:'ПКРД-001837-25-АР-ТЧ лист 3–4'},
+      gc:{st:'ok', text:'Листы 6–7: угловые узлы показаны на фасадах, ссылка на КР.С', ref:'ПКРД-001837-25-АР-ГЧ лист 6'},
+    }
+  },
+  { id:'f4', sec:'facade', section:'Фасад', name:'Армирующий базовый штукатурный слой фасада',
+    dv:'warn', tzk:'ok', pz:'ok', gc:'ok',
+    detail:{
+      dv:{st:'warn', text:'ДВ фиксирует повреждения плитки, но состав слоёв системы оштукатуривания в ДВ не детализирован', ref:'ДВ лист 2', issue:'ДВ описывает факт повреждения, но не состав ремонтной системы — соответствие косвенное'},
+      tzk:{st:'ok', text:'ТЗК: «Устройство штукатурно-армирующего слоя по стеклосетке, 6 000 м²»', ref:'ТЗК п.3.2.4'},
+      pz:{st:'ok', text:'ПЗ: «Грунтовка, устройство штукатурно-армирующего слоя по стеклосетке стен фасадов»', ref:'ПКРД-001837-25-АР-ТЧ лист 4'},
+      gc:{st:'ok', text:'Листы 6–8: «армирующий слой» в составе работ по фасаду', ref:'ПКРД-001837-25-АР-ГЧ листы 6–8'},
+    }
+  },
+  { id:'f5', sec:'facade', section:'Фасад', name:'Декоративный штукатурный слой «короед» + окраска',
+    dv:'warn', tzk:'ok', pz:'ok', gc:'ok',
+    detail:{
+      dv:{st:'warn', text:'ДВ фиксирует устаревшее покрытие, но тип новой отделки в ДВ не указан', ref:'ДВ лист 2', issue:'Тип покрытия «короед» — решение проектировщика, в ДВ только основание для замены'},
+      tzk:{st:'ok', text:'ТЗК: «Устройство улучшенного декоративно-штукатурного слоя с последующей окраской ВД-акриловой краской»', ref:'ТЗК п.3.2.5'},
+      pz:{st:'ok', text:'ПЗ: «Устройство улучшенного декоративно-штукатурного слоя… с последующей окраской водно-дисперсионной акриловой краской»', ref:'ПКРД-001837-25-АР-ТЧ лист 4'},
+      gc:{st:'ok', text:'Листы 6–8: окраска и декоративный слой показаны в составе фасадных работ', ref:'ПКРД-001837-25-АР-ГЧ листы 6–8'},
+    }
+  },
+  { id:'f6', sec:'facade', section:'Фасад', name:'Герметизация межпанельных швов',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'ok',
+    detail:{
+      dv:{st:'ok', text:'ДВ: «Разрушение заполнения межпанельных швов, расслоение, течи. Протяжённость — 4 348 п.м.»', ref:'ДВ лист 3, поз. 12'},
+      tzk:{st:'ok', text:'ТЗК: «Герметизация межпанельных швов с заменой заполнений и обработкой герметиком» (смотри КР.С лист 1 п.1)', ref:'ТЗК п.3.2.6'},
+      pz:{st:'ok', text:'ПЗ: «Герметизация межпанельных швов фасада с заменой заполнений и последующей обработкой герметиком»', ref:'ПКРД-001837-25-АР-ТЧ лист 4'},
+      gc:{st:'ok', text:'Листы 6–7: швы между панелями показаны, ссылка «смотри КР.С». Листы в разрезах П-44.', ref:'ПКРД-001837-25-АР-ГЧ листы 6–7'},
+    }
+  },
+  { id:'f7', sec:'facade', section:'Фасад', name:'Восстановление защитного слоя бетона (оголение арматуры)',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'warn',
+    detail:{
+      dv:{st:'ok', text:'ДВ: «Коррозия арматуры, оголение армокаркаса в 23 зонах. S=567 м²»', ref:'ДВ лист 3, поз. 14–15'},
+      tzk:{st:'ok', text:'ТЗК: «Восстановление защитного слоя бетона наружных стеновых панелей с оголением арматурного каркаса» (смотри КР)', ref:'ТЗК п.3.2.7'},
+      pz:{st:'ok', text:'ПЗ: «Восстановление защитного слоя бетона наружных стеновых панелей фасада, цоколя и надстроек…»', ref:'ПКРД-001837-25-АР-ТЧ лист 4'},
+      gc:{st:'warn', text:'На листах 6–8 фасадов зоны восстановления бетона не нанесены. Ссылка «смотри КР», но в АР-ГЧ зоны не выделены штриховкой', ref:'ПКРД-001837-25-АР-ГЧ листы 6–8', issue:'Рекомендуется добавить зоны восстановления бетона на чертежи фасадов раздела АР'},
+    }
+  },
+
+  // ── ОКНА ──
+  { id:'w1', sec:'facade', section:'Оконные заполнения', name:'Замена окон лест. клеток ОК-1 и ОК-2 (ПВХ)',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'ok',
+    detail:{
+      dv:{st:'ok', text:'ДВ: «Деревянные переплёты лестничных клеток в неудовлетворительном состоянии. 204 м²»', ref:'ДВ лист 4, поз. 18'},
+      tzk:{st:'ok', text:'ТЗК: «Замена оконных заполнений лестничных клеток — ПВХ-профили с двухкамерным стеклопакетом, поворотно-откидной механизм ОК-1, ОК-2»', ref:'ТЗК п.3.3'},
+      pz:{st:'ok', text:'ПЗ: «Замена оконных заполнений лестничных клеток — ПВХ-профили с двухкамерным стеклопакетом, ОК-1 и ОК-2»', ref:'ПКРД-001837-25-АР-ТЧ лист 4'},
+      gc:{st:'ok', text:'Лист 6 (фасад 1–29): маркировка ОК-1, ОК-2 нанесена. Лист 3 (план типового этажа): ОК-1, ОК-2 в экспликации', ref:'ПКРД-001837-25-АР-ГЧ листы 3, 6'},
+    }
+  },
+  { id:'w2', sec:'facade', section:'Оконные заполнения', name:'Ремонт оконных откосов + замена отливов',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'ok',
+    detail:{
+      dv:{st:'ok', text:'ДВ: «Разрушение штукатурки откосов, отслоение краски, отсутствие герметизации»', ref:'ДВ лист 4, поз. 19–20'},
+      tzk:{st:'ok', text:'ТЗК: «Ремонт откосов (расчистка, антигрибковая 30%, грунтовка, профиль ПВХ, армирующий слой, «короед», окраска); замена отливов — сталь оцинкованная»', ref:'ТЗК п.3.3.1'},
+      pz:{st:'ok', text:'ПЗ: «Откосы оконные: расчистка от краски, антигрибковая обработка 30%, восстановление геометрии, штукатурно-армирующий слой, «короед», окраска; замена отливов»', ref:'ПКРД-001837-25-АР-ТЧ лист 5 (б)'},
+      gc:{st:'ok', text:'Листы 6–8: откосы и отливы показаны как часть фасадных работ', ref:'ПКРД-001837-25-АР-ГЧ листы 6–8'},
+    }
+  },
+
+  // ── ЦОКОЛЬ ──
+  { id:'c1', sec:'facade', section:'Цоколь', name:'Ремонт поверхности цоколя (армирующий слой)',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'ok',
+    detail:{
+      dv:{st:'ok', text:'ДВ: «Разрушение керамической плитки цоколя типа «кабанчик». S=216 м²»', ref:'ДВ лист 2, поз. 5'},
+      tzk:{st:'ok', text:'ТЗК: «Ремонт цоколя: простукивание, антигрибковая, армирующий слой, «короед», окраска»', ref:'ТЗК п.3.2.2'},
+      pz:{st:'ok', text:'ПЗ: «Цоколь конструктивно выделен, облицован керамической плиткой… ремонт поверхности»', ref:'ПКРД-001837-25-АР-ТЧ лист 1'},
+      gc:{st:'ok', text:'Листы 6–8: цоколь выделен в составе фасадных работ', ref:'ПКРД-001837-25-АР-ГЧ листы 6–8'},
+    }
+  },
+
+  // ── ЛОДЖИИ ──
+  { id:'l1', sec:'loggia', section:'Лоджии', name:'Замена экранов лоджий + нащельники',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'ok',
+    detail:{
+      dv:{st:'ok', text:'ДВ: «Асбестоцементные листы экранов лоджий — повреждения, расслоение. S=910 м²»', ref:'ДВ лист 5, поз. 22'},
+      tzk:{st:'ok', text:'ТЗК: «Замена экранов лоджий с установкой нащельников» (смотри КР)', ref:'ТЗК п.3.4.1'},
+      pz:{st:'ok', text:'ПЗ: «Лоджии: замена экранов лоджий с установкой нащельников»', ref:'ПКРД-001837-25-АР-ТЧ лист 6 (Лоджии)'},
+      gc:{st:'ok', text:'Лист 7 (фасад 29–1): экраны Р-2 показаны и маркированы', ref:'ПКРД-001837-25-АР-ГЧ лист 7'},
+    }
+  },
+  { id:'l2', sec:'loggia', section:'Лоджии', name:'Ремонт и окраска ограждений лоджий',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'ok',
+    detail:{
+      dv:{st:'ok', text:'ДВ: «Коррозия металлических ограждений лоджий, отслоение краски. 690 п.м.»', ref:'ДВ лист 5, поз. 23'},
+      tzk:{st:'ok', text:'ТЗК: «Ремонт и окраска металлических ограждений балконов и лоджий»', ref:'ТЗК п.3.4.2'},
+      pz:{st:'ok', text:'ПЗ: «Ремонт и окраска металлических ограждений балконов и лоджий»', ref:'ПКРД-001837-25-АР-ТЧ лист 6'},
+      gc:{st:'ok', text:'Лист 7: ограждения Р-2 показаны, состав работ в экспликации', ref:'ПКРД-001837-25-АР-ГЧ лист 7'},
+    }
+  },
+  { id:'l3', sec:'loggia', section:'Лоджии', name:'Замена стяжки и гидроизоляции полов лоджий',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'warn',
+    detail:{
+      dv:{st:'ok', text:'ДВ: «Разрушение цементно-песчаной стяжки, отслоение плитки полов лоджий. S=90 м²»', ref:'ДВ лист 5, поз. 25–26'},
+      tzk:{st:'ok', text:'ТЗК: «Замена ЦП-стяжки, гидроизоляции, керамической плитки полов лоджий на керамогранит»', ref:'ТЗК п.3.4.3'},
+      pz:{st:'ok', text:'ПЗ: «Замена ЦП-стяжки, гидроизоляции, керамической плитки пола на керамогранитную (лоджии квартир)»', ref:'ПКРД-001837-25-АР-ТЧ лист 6'},
+      gc:{st:'warn', text:'В чертежах планов этажей (лист 3) отдельной позиции для ремонта полов лоджий нет. Работа указана только в ПЗ.', ref:'ПКРД-001837-25-АР-ГЧ лист 3', issue:'Рекомендуется добавить на план типового этажа маркировку ремонта полов лоджий'},
+    }
+  },
+  { id:'l4', sec:'loggia', section:'Лоджии', name:'Восстановление защитного слоя бетона плит лоджий',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'warn',
+    detail:{
+      dv:{st:'ok', text:'ДВ: «Оголение арматуры в плитах лоджий. S=18 м² (нижние поверхности)»', ref:'ДВ лист 5, поз. 27'},
+      tzk:{st:'ok', text:'ТЗК: «Восстановление защитного слоя бетона плит лоджий с оголением арматурного каркаса» (см. КР)', ref:'ТЗК п.3.4.4'},
+      pz:{st:'ok', text:'ПЗ: «Восстановление защитного слоя бетона плит лоджий с оголением арматурного каркаса»', ref:'ПКРД-001837-25-АР-ТЧ лист 6'},
+      gc:{st:'warn', text:'На чертежах лист 7 (29–1) зоны восстановления плит лоджий не выделены. Ссылка «смотри КР»', ref:'ПКРД-001837-25-АР-ГЧ лист 7', issue:'Зоны восстановления бетона на ГЧ отсутствуют. Требуется отдельный лист или выноска'},
+    }
+  },
+  { id:'l5', sec:'loggia', section:'Лоджии', name:'Козырьки над лоджиями последнего 16-го этажа',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'ok',
+    detail:{
+      dv:{st:'ok', text:'ДВ: «Разрушение рулонного покрытия козырьков над лоджиями 16 этажа. S=40,72 м²»', ref:'ДВ лист 5, поз. 28'},
+      tzk:{st:'ok', text:'ТЗК: «Полная замена покрытия козырьков над лоджиями последних этажей; замена ограждений h=1200мм»', ref:'ТЗК п.3.4.5'},
+      pz:{st:'ok', text:'ПЗ: «Полная замена покрытия козырька над лоджиями последних этажей; замена ограждений козырьков h=1200мм»', ref:'ПКРД-001837-25-АР-ТЧ лист 6'},
+      gc:{st:'ok', text:'Лист 5 (план кровли): козырьки лоджий показаны, ссылка ДН-4; Лист 7: ограждения', ref:'ПКРД-001837-25-АР-ГЧ листы 5, 7'},
+    }
+  },
+
+  // ── ВХОДНЫЕ ГРУППЫ ──
+  { id:'e1', sec:'facade', section:'Входные группы', name:'Замена дверей подъездов ДН-1 (утепл. с остекл.)',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'ok',
+    detail:{
+      dv:{st:'ok', text:'ДВ: «Деревянные двери подъездов в неудовл. состоянии, не утеплены. 4 шт.»', ref:'ДВ лист 6, поз. 30'},
+      tzk:{st:'ok', text:'ТЗК: «Замена дверей входа в подъезды — металл., утеплённые, антивандальное остекление, доводчик, кодовый замок — ДН-1»', ref:'ТЗК п.3.5.1'},
+      pz:{st:'ok', text:'ПЗ: «Замена дверей входа в подъезды жилого дома — металл., утеплённые, антивандальное остекление, двупольные, ДН-1»', ref:'ПКРД-001837-25-АР-ТЧ лист 5 (Входные группы)'},
+      gc:{st:'ok', text:'Листы 2, 6, 8: ДН-1 маркированы на планах 1-го этажа и на фасадах', ref:'ПКРД-001837-25-АР-ГЧ листы 2, 6, 8'},
+    }
+  },
+  { id:'e2', sec:'facade', section:'Входные группы', name:'Замена витражного остекления В-1',
+    dv:'warn', tzk:'ok', pz:'ok', gc:'ok',
+    detail:{
+      dv:{st:'warn', text:'ДВ: «Деревянные рамы тамбуров в неудовл. состоянии» — витражи не упомянуты отдельно. Косвенное основание.', ref:'ДВ лист 6, поз. 31', issue:'В ДВ не выделена замена витражей отдельной строкой — формально основание только через ТЗК'},
+      tzk:{st:'ok', text:'ТЗК: «Замена витражного алюминиевого заполнения входной группы — В-1»', ref:'ТЗК п.3.5.3'},
+      pz:{st:'ok', text:'ПЗ: «Замена витражного алюминиевого заполнения входной группы — В-1»', ref:'ПКРД-001837-25-АР-ТЧ лист 5'},
+      gc:{st:'ok', text:'Листы 2, 6, 8: маркировка В-1 на планах и фасадах', ref:'ПКРД-001837-25-АР-ГЧ листы 2, 6, 8'},
+    }
+  },
+  { id:'e3', sec:'facade', section:'Входные группы', name:'Ремонт кровли и торцов козырьков входных групп',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'ok',
+    detail:{
+      dv:{st:'ok', text:'ДВ: «Разрушение рулонного покрытия козырьков, разрушение торцевых панелей. S=160 м²»', ref:'ДВ лист 6, поз. 32'},
+      tzk:{st:'ok', text:'ТЗК: «Полная замена рулонного покрытия козырьков; замена ЦП-стяжки; замена обшивки торцов на алюм. кассеты»', ref:'ТЗК п.3.5.4'},
+      pz:{st:'ok', text:'ПЗ: «Полная замена рулонного покрытия козырьков; замена ЦП-стяжки; замена обшивки торцов на алюм. кассеты с каркасом»', ref:'ПКРД-001837-25-АР-ТЧ лист 5'},
+      gc:{st:'ok', text:'Листы 2, 8: козырьки входных групп показаны, состав работ в экспликации', ref:'ПКРД-001837-25-АР-ГЧ листы 2, 8'},
+    }
+  },
+
+  // ── КРОВЛЯ / ТЕХ. ЭТАЖ ──
+  { id:'r1', sec:'roof', section:'Кровля', name:'Полная замена рулонного покрытия кровли',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'ok',
+    detail:{
+      dv:{st:'ok', text:'ДВ: «Многочисленные протечки, вздутия рулонного ковра, разрушение стяжки. S=1 384 м²»', ref:'ДВ лист 7, поз. 35'},
+      tzk:{st:'ok', text:'ТЗК: «Полная замена покрытия кровли МКД с устройством примыканий; огрунтовка праймером; замена стяжки 50мм»', ref:'ТЗК п.3.6'},
+      pz:{st:'ok', text:'ПЗ: «Полная замена покрытия кровли МКД (с устройством примыкания к вертикальным элементам); огрунтовка праймером; замена стяжки»', ref:'ПКРД-001837-25-АР-ТЧ лист 6 (Кровля)'},
+      gc:{st:'ok', text:'Лист 5 (план кровли): полный состав кровельных работ, воронки, примыкания', ref:'ПКРД-001837-25-АР-ГЧ лист 5'},
+    }
+  },
+  { id:'r2', sec:'roof', section:'Кровля', name:'Замена водосточных воронок (16 шт.)',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'ok',
+    detail:{
+      dv:{st:'ok', text:'ДВ: «Воронки внутреннего водостока — засорение, разрушение. 16 шт.»', ref:'ДВ лист 7, поз. 37'},
+      tzk:{st:'ok', text:'ТЗК: «Замена водосточных воронок» (смотри КР)', ref:'ТЗК п.3.6.2'},
+      pz:{st:'ok', text:'ПЗ: «Замена водосточных воронок»', ref:'ПКРД-001837-25-АР-ТЧ лист 6'},
+      gc:{st:'ok', text:'Лист 5 (план кровли): 16 воронок обозначены условным знаком', ref:'ПКРД-001837-25-АР-ГЧ лист 5'},
+    }
+  },
+  { id:'r3', sec:'roof', section:'Кровля', name:'Вентиляционные шахты и выходы на кровлю (ДН-4)',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'ok',
+    detail:{
+      dv:{st:'ok', text:'ДВ: «Разрушение штукатурки вентшахт и надстроек. S=216 м²»', ref:'ДВ лист 7, поз. 38–39'},
+      tzk:{st:'ok', text:'ТЗК: «Расчистка, штукатурка, окраска стен вентшахт; замена зонтов (4 шт.); замена дверей ДН-4»', ref:'ТЗК п.3.6.3'},
+      pz:{st:'ok', text:'ПЗ: «Расчистка от краски, антигрибковая 30%, армирующий слой, «короед», окраска вентшахт; замена зонтов; двери ДН-4»', ref:'ПКРД-001837-25-АР-ТЧ лист 6–7'},
+      gc:{st:'ok', text:'Лист 5: ВВ (вентиляционные выходы) и ВШМ (вентшахты машинного) показаны; ДН-4 маркированы', ref:'ПКРД-001837-25-АР-ГЧ лист 5'},
+    }
+  },
+
+  // ── ОТМОСТКА ──
+  { id:'a1', sec:'facade', section:'Отмостка', name:'Замена отмостки + водоотводящие лотки',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'err',
+    detail:{
+      dv:{st:'ok', text:'ДВ: «Разрушение асфальтобетонной отмостки по периметру. S=196,8 м²; водоотводные лотки — засорение»', ref:'ДВ лист 8, поз. 40–41'},
+      tzk:{st:'ok', text:'ТЗК: «Замена отмостки с разборкой покрытий и устройством новых; устройство водоотводящих лотков»', ref:'ТЗК п.3.7'},
+      pz:{st:'ok', text:'ПЗ: «Замена отмостки с учётом разборки покрытий и устройства новых; устройство водоотводящих лотков»', ref:'ПКРД-001837-25-АР-ТЧ лист 3 (Отмостка)'},
+      gc:{st:'err', text:'На чертежах (планы 1-го этажа лист 2, план подполья лист 1) отмостка и водоотводные лотки не показаны. В экспликации не упомянуты.', ref:'ПКРД-001837-25-АР-ГЧ листы 1, 2', issue:'КРИТИЧНО: Отмостка и лотки присутствуют в ДВ, ТЗК и ПЗ, но НЕ ОТРАЖЕНЫ на чертежах раздела АР. Необходимо добавить на план 1-го этажа или план кровли.'},
+    }
+  },
+  { id:'a2', sec:'facade', section:'Отмостка / приямки', name:'Ремонт стен и полов приямков',
+    dv:'ok', tzk:'ok', pz:'ok', gc:'warn',
+    detail:{
+      dv:{st:'ok', text:'ДВ: «Разрушение штукатурки стен приямков, разрушение стяжки полов. S=19,7 м²»', ref:'ДВ лист 8, поз. 42–43'},
+      tzk:{st:'ok', text:'ТЗК: «Ремонт стен приямков (армирующий слой, «короед», окраска); замена ЦП-стяжки; ремонт ступеней»', ref:'ТЗК п.3.7.1'},
+      pz:{st:'ok', text:'ПЗ: «Приямки: ремонт стен, замена ЦП-стяжки, ремонт сколов ступеней»', ref:'ПКРД-001837-25-АР-ТЧ лист 3 (Приямки)'},
+      gc:{st:'warn', text:'Лист 1 (план подполья): приямки показаны, работы по стенам в экспликации упомянуты кратко. Ступени и стяжка не детализированы.', ref:'ПКРД-001837-25-АР-ГЧ лист 1', issue:'Рекомендуется добавить узел приямка с составом работ на чертёж'},
+    }
+  },
+];
+
+// ══════════ STATE ══════════
+let selId = null;
+let secFilter = 'all';
+
+// ══════════ RENDER ══════════
+
+function renderWorkList() {
+  const items = secFilter === 'all' ? WORKS : WORKS.filter(w => w.sec === secFilter);
+  document.getElementById('wlCnt').textContent = items.length + ' позиций';
+
+  const bySection = {};
+  items.forEach(w => {
+    if(!bySection[w.section]) bySection[w.section] = [];
+    bySection[w.section].push(w);
+  });
+
+  let h = '';
+  Object.entries(bySection).forEach(([sec, ws]) => {
+    h += `<div style="font-size:7px;font-weight:700;text-transform:uppercase;letter-spacing:2px;
+      color:var(--t3);font-family:'JetBrains Mono',monospace;padding:6px 8px 3px">${sec}</div>`;
+    ws.forEach(w => {
+      const overall = getOverall(w);
+      const icons = {ok:'<i class=mi-check></i>',warn:'<i class=mi-warn></i>',err:'<i class=mi-x></i>'};
+      h += `<div class="work-item ${overall} ${selId===w.id?'sel':''}" onclick="selectWork('${w.id}')">
+        <div class="wi-top">
+          <div class="wi-num">${WORKS.indexOf(w)+1}</div>
+          <div class="wi-name">${w.name}</div>
+          <div class="wi-status">${icons[overall]||'⏳'}</div>
+        </div>
+        <div class="wi-dots">
+          ${['dv','tzk','pz','gc'].map(s=>`<div class="wd ${w[s]}">${{dv:'ДВ',tzk:'ТЗ',pz:'ПЗ',gc:'ГЧ'}[s]}</div>`).join('')}
+        </div>
+      </div>`;
+    });
+  });
+  document.getElementById('workList').innerHTML = h;
+}
+
+function getOverall(w) {
+  const vals = [w.dv, w.tzk, w.pz, w.gc];
+  if(vals.includes('err')) return 'err';
+  if(vals.includes('warn')) return 'warn';
+  return 'ok';
+}
+
+function renderMatrix() {
+  const items = secFilter === 'all' ? WORKS : WORKS.filter(w => w.sec === secFilter);
+  document.getElementById('matrixCnt').textContent = items.length + ' видов работ';
+
+  const cells = {
+    ok:  '✓',
+    warn:'<i class=mi-warn></i>',
+    err: '✗',
+    miss:'—',
+    na:  '',
+  };
+  const colW = `1fr 90px 90px 90px 90px`;
+  document.getElementById('matrixHdr').style.gridTemplateColumns = colW;
+
+  let h = '';
+  let lastSec = '';
+  items.forEach((w,i) => {
+    if(w.section !== lastSec) {
+      lastSec = w.section;
+      h += `<div class="matrix-row header-row" style="grid-template-columns:${colW}">
+        <div class="mr-name" style="color:var(--teal)">${w.section}</div>
+        <div></div><div></div><div></div><div></div>
+      </div>`;
+    }
+    h += `<div class="matrix-row ${selId===w.id?'sel':''}" style="grid-template-columns:${colW}" onclick="selectWork('${w.id}')">
+      <div class="mr-name">${i+1}. ${w.name}</div>
+      ${['dv','tzk','pz','gc'].map(s=>`<div class="mr-cell"><div class="mc ${w[s]}">${cells[w[s]]||''}</div></div>`).join('')}
+    </div>`;
+  });
+  document.getElementById('matrixScroll').innerHTML = h;
+
+  // Update stats
+  let ok=0,warn=0,err=0;
+  WORKS.forEach(w=>{ const v=getOverall(w); if(v==='ok')ok++; else if(v==='warn')warn++; else err++; });
+  document.getElementById('sOk').textContent=ok;
+  document.getElementById('sWarn').textContent=warn;
+  document.getElementById('sErr').textContent=err;
+  const issues = WORKS.reduce((a,w)=>{
+    ['dv','tzk','pz','gc'].forEach(s=>{ if(w[s]==='warn'||w[s]==='err') a++; }); return a; }, 0);
+  document.getElementById('issueCount').textContent = issues + ' расхождений найдено';
+}
+
+function selectWork(id) {
+  selId = id;
+  const w = WORKS.find(x=>x.id===id);
+  document.getElementById('detailHdr').textContent = w.name.slice(0,40)+(w.name.length>40?'…':'');
+
+  // Build detail
+  const srcMeta = {
+    dv:  {icon:'<i class=mi-clip></i>', title:'Дефектная ведомость',   col:'var(--amber)'},
+    tzk: {icon:'<i class=mi-note></i>', title:'ТЗК на капремонт',       col:'var(--purple)'},
+    pz:  {icon:'<i class=mi-doc></i>', title:'Пояснительная записка АР', col:'var(--blue)'},
+    gc:  {icon:'<i class=mi-ruler></i>', title:'Графическая часть АР',   col:'var(--cyan)'},
+  };
+
+  let h = `<div style="background:rgba(255,255,255,.02);border-radius:7px;padding:7px 9px;
+    margin-bottom:8px;border:1px solid var(--b)">
+    <div style="font-size:9.5px;font-weight:800;color:var(--t);margin-bottom:3px">${w.name}</div>
+    <div style="display:flex;gap:5px">
+      ${['dv','tzk','pz','gc'].map(s=>{
+        const col={ok:'var(--green)',warn:'var(--amber)',err:'var(--red)',miss:'var(--t3)'}[w[s]];
+        const lbl={ok:'✓ Совпадает',warn:'<i class=mi-warn></i> Расхождение',err:'✗ Отсутствует',miss:'— Н/П'}[w[s]];
+        return `<span style="font-size:7.5px;font-weight:700;padding:2px 6px;border-radius:4px;
+          background:rgba(255,255,255,.03);color:${col};border:1px solid ${col};opacity:.8;
+          font-family:'JetBrains Mono',monospace">${srcMeta[s].icon} ${s.toUpperCase()} · ${lbl}</span>`;
+      }).join('')}
+    </div>
+  </div>`;
+
+  ['dv','tzk','pz','gc'].forEach(s => {
+    const d = w.detail[s];
+    if(!d) return;
+    const m = srcMeta[s];
+    const statusClass = d.st;
+    const openDefault = d.st !== 'ok';
+    h += `<div class="src-block" id="sb_${w.id}_${s}">
+      <div class="sb-hdr" onclick="toggleSrcBlock('sb_${w.id}_${s}')">
+        <div class="sb-icon">${m.icon}</div>
+        <div class="sb-title" style="color:${m.col}">${m.title}</div>
+        <span class="sb-badge ${d.st}">${{ok:'✓ Найдено',warn:'<i class=mi-warn></i> Расхождение',err:'✗ Отсутствует',miss:'— Н/П'}[d.st]}</span>
+      </div>
+      <div class="sb-body ${openDefault?'open':''}" id="sbb_${w.id}_${s}">
+        ${d.st==='ok'?`<div class="sb-found">✓ Соответствие подтверждено</div>`
+          :d.st==='warn'?`<div class="sb-warn"><i class=mi-warn></i> Требует уточнения</div>`
+          :`<div class="sb-notfound">✗ Не найдено в источнике</div>`}
+        <div class="sb-quote">${d.text}</div>
+        ${d.issue?`<div style="background:rgba(10,10,10,0.036);border:1px solid rgba(10,10,10,0.12);
+          border-radius:5px;padding:5px 8px;margin-top:5px;font-size:8px;color:var(--amber)">
+          <i class=mi-bulb></i> ${d.issue}</div>`:''}
+        <div class="sb-ref">${d.ref}</div>
+      </div>
+    </div>`;
+  });
+
+  document.getElementById('detailBody').innerHTML = h;
+  renderWorkList();
+  renderMatrix();
+}
+
+function toggleSrcBlock(id) {
+  const sbb = document.getElementById('sbb_' + id.replace('sb_',''));
+  // find the inner body
+  const parent = document.getElementById(id);
+  const body = parent.querySelector('.sb-body');
+  body.classList.toggle('open');
+}
+
+function setSection(s, el) {
+  secFilter = s;
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  renderWorkList();
+  renderMatrix();
+}
+
+// ══════════ INIT ══════════
+function __init(){
+  renderWorkList();
+  renderMatrix();
+  setTimeout(() => selectWork('a1'), 400);
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',__init);
+else __init();
+</script>
+<!-- KAPREM BACK (embedded via Blob) -->
+<button id="kapremBack" title="Назад к презентации">← Назад</button>
+<style>
+#kapremBack{position:fixed;top:12px;right:12px;z-index:99999;
+  font-family:'Golos Text',system-ui,sans-serif;font-weight:700;font-size:13px;
+  padding:9px 15px;border-radius:10px;border:1.5px solid #f4f4f4;cursor:pointer;
+  background:rgba(255,255,255,.92);color:#0a0a0a;
+  box-shadow:none;backdrop-filter:blur(8px);
+  display:flex;align-items:center;gap:6px;transition:all .15s}
+#kapremBack:hover{border-color:#0a0a0a;color:#0a0a0a;transform:translateY(-1px)}
+@media print{#kapremBack{display:none}}
+</style>
+<script>
+(function(){
+  var b=document.getElementById('kapremBack');
+  b.addEventListener('click',function(){
+    // сообщаем родительскому окну (презентации «Буран») закрыть демо
+    try{ if(window.parent && window.parent!==window){ window.parent.postMessage('kaprem-close-demo','*'); return; } }catch(e){}
+    // запасной путь — закрыть вкладку
+    try{ window.close(); }catch(e){}
+  });
+})();
+
+;(function(){try{
+  var __reinit=function(){ if(typeof __init==='function'){ try{__init();}catch(e){} } };
+  if(document.readyState==='complete') requestAnimationFrame(__reinit);
+  window.addEventListener('load', function(){ requestAnimationFrame(__reinit); });
+}catch(e){}})();
+</script>
+
+<script>(function(){var R=/<i class=mi-[a-z]+><\/i>/;function fix(root){if(!root||root.nodeType!==1)return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),l=[],n;while(n=w.nextNode()){var pn=n.parentNode&&n.parentNode.tagName;if(pn==='SCRIPT'||pn==='STYLE'||pn==='TEMPLATE'||pn==='TEXTAREA')continue;if(R.test(n.nodeValue))l.push(n)}for(var i=0;i<l.length;i++){var s=document.createElement('span');s.innerHTML=l[i].nodeValue;var f=document.createDocumentFragment();while(s.firstChild)f.appendChild(s.firstChild);l[i].parentNode.replaceChild(f,l[i])}}new MutationObserver(function(m){for(var i=0;i<m.length;i++){var x=m[i];if(x.type==='characterData'){fix(x.target.parentNode)}for(var j=0;j<x.addedNodes.length;j++){var a=x.addedNodes[j];fix(a.nodeType===3?a.parentNode:a)}}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});if(document.readyState!=='loading')fix(document.body);else document.addEventListener('DOMContentLoaded',function(){fix(document.body)});})()</script>
+</body>
+</html>
+

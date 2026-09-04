@@ -1,0 +1,509 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>САВПД · Проверка пакета · Краснопрудная 22-24</title>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#ffffff;--bg2:#fafafa;--bg3:#f4f4f4;--bg4:#ededed;--bg5:#e4e4e4;
+  --b:#e4e4e4;--b2:#d0d0d0;--b3:#b4b4b4;
+  --t:#0a0a0a;--t2:#5c5c5c;--t3:#8f8f8f;
+  --green:#0a0a0a;--ggl:#f4f4f4;
+  --amber:#0a0a0a;--agl:#f4f4f4;
+  --red:#a81f12;--rgl:rgba(168,31,18,.07);
+  --blue:#0a0a0a;--bgl:#f4f4f4;
+  --teal:#0a0a0a;--tgl:#f4f4f4;
+  --purple:#0a0a0a;
+  --mono:'JetBrains Mono',monospace;--sans:'Golos Text',sans-serif;--display:'Golos Text',sans-serif;
+}
+html{font-size:13px}
+body{background:var(--bg);color:var(--t);font-family:var(--sans);display:flex;height:100vh;overflow:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--b2);border-radius:3px}
+
+/* ═══ SIDEBAR NAV ═══ */
+.sidebar{width:240px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--b);display:flex;flex-direction:column;height:100vh}
+.sb-logo{padding:16px;border-bottom:1px solid var(--b)}
+.sb-logo-mark{font-family:var(--display);font-size:13px;font-weight:900;background:#0a0a0a;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sb-logo-sub{font-size:9px;color:var(--t2);margin-top:2px}
+
+.sb-pkg{margin:10px;padding:10px 12px;background:var(--bg3);border:1px solid var(--b);border-radius:10px}
+.sb-addr{font-size:12px;font-weight:700;margin-bottom:2px}
+.sb-meta{font-size:9px;font-family:var(--mono);color:var(--teal)}
+.sb-score-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.sb-score{font-size:18px;font-weight:900;font-family:var(--mono);color:var(--green)}
+.sb-bar{flex:1;height:4px;background:var(--bg5);border-radius:2px;overflow:hidden}
+.sb-bar-fill{height:100%;background:var(--green);border-radius:2px}
+
+.sb-section{font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--t3);padding:12px 14px 4px}
+.sb-list{flex:1;overflow-y:auto;padding:0 6px}
+.sb-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;transition:.15s;margin-bottom:1px}
+.sb-item:hover{background:var(--bg4)}
+.sb-item.act{background:var(--bg5);border:1px solid var(--b2)}
+.sb-item .icon{font-size:16px;flex-shrink:0}
+.sb-item .name{font-size:11px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-item .st{font-size:14px;flex-shrink:0}
+.sb-item .cnt{font-size:9px;font-family:var(--mono);color:var(--t2)}
+
+.sb-footer{padding:10px 14px;border-top:1px solid var(--b);font-size:9px;color:var(--t2)}
+.sb-footer-row{display:flex;justify-content:space-between;margin-bottom:2px}
+.sb-footer-row .v{font-family:var(--mono);font-weight:700}
+
+/* ═══ MAIN ═══ */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.header{height:46px;background:var(--bg2);border-bottom:1px solid var(--b);display:flex;align-items:center;padding:0 20px;gap:10px;flex-shrink:0}
+.hdr-icon{font-size:18px}
+.hdr-title{font-size:14px;font-weight:800}
+.hdr-file{font-size:10px;font-family:var(--mono);color:var(--t2)}
+.hdr-spacer{flex:1}
+.hdr-badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:6px}
+
+.content{flex:1;overflow-y:auto;padding:20px}
+
+/* ═══ DOC PANEL ═══ */
+.doc-panel{max-width:900px}
+.doc-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.ds-card{background:var(--bg2);border:1px solid var(--b);border-radius:10px;padding:12px}
+.ds-card .label{font-size:10px;color:var(--t2);margin-bottom:4px}
+.ds-card .val{font-size:20px;font-weight:800;font-family:var(--mono)}
+.ds-card .sub{font-size:9px;color:var(--t2);margin-top:2px}
+
+/* ═══ CHECK LIST ═══ */
+.checks-hdr{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--t3);margin-bottom:8px}
+.check{display:flex;gap:10px;padding:10px 14px;background:var(--bg2);border:1px solid var(--b);border-radius:10px;margin-bottom:6px;transition:.15s}
+.check:hover{border-color:var(--b2)}
+.check.pass{border-left:3px solid var(--green)}
+.check.fail{border-left:3px solid var(--red)}
+.check.warn{border-left:3px solid var(--amber)}
+.check .ci{font-size:16px;flex-shrink:0;margin-top:1px}
+.check .ct{flex:1}
+.check .ct-title{font-size:12px;font-weight:600}
+.check.pass .ct-title{color:#0a0a0a}
+.check.fail .ct-title{color:#a81f12}
+.check.warn .ct-title{color:#0a0a0a}
+.check .ct-detail{font-size:11px;color:#0a0a0a;margin-top:3px;line-height:1.5}
+.check .ct-detail code{font-family:var(--mono);background:var(--bg3);padding:1px 5px;border-radius:3px;font-size:10px;color:#0a0a0a;font-weight:600}
+.check .ct-rule{font-size:9px;font-family:var(--mono);color:#5c5c5c;margin-top:4px}
+
+/* ═══ CROSS TABLE ═══ */
+.cross{background:var(--bg2);border:1px solid var(--b);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.cross-hdr{padding:12px 16px;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:8px}
+.cross-hdr h3{font-size:12px;font-weight:800;flex:1}
+.cross-badge{font-size:10px;font-family:var(--mono);padding:2px 8px;border-radius:5px;font-weight:700}
+.cross-body{overflow-x:auto}
+.ctbl{width:100%;border-collapse:collapse;font-size:11px}
+.ctbl th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--t3);padding:8px 10px;text-align:left;border-bottom:1px solid var(--b);white-space:nowrap}
+.ctbl td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.02);font-family:var(--mono);font-size:10px}
+.ctbl tr:hover td{background:var(--bg3)}
+.ctbl .field{font-family:var(--sans);font-weight:600;font-size:11px}
+.ctbl .ok-cell{color:var(--green)}
+.ctbl .err-cell{color:var(--red);font-weight:700}
+.ctbl .na{color:var(--t3)}
+.ctbl .chk{text-align:center;font-size:14px}
+
+/* ═══ ENTITY EXTRACTION ═══ */
+.entities{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin-bottom:16px}
+.ent{background:var(--bg2);border:1px solid var(--b);border-radius:8px;padding:8px 10px}
+.ent .k{font-size:9px;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.ent .v{font-size:11px;font-weight:700;font-family:var(--mono)}
+.ent.ok{border-color:rgba(10,10,10,0.09)}.ent.ok .v{color:var(--green)}
+
+/* ═══ REMARK ═══ */
+.rem{background:var(--bg2);border:1px solid var(--b);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+.rem.warn{border-left:3px solid var(--amber)}
+.rem.ok{border-left:3px solid var(--green)}
+.rem-hdr{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.rem-badge{font-size:9px;font-weight:800;padding:2px 6px;border-radius:4px;font-family:var(--mono)}
+.rem-title{font-size:12px;font-weight:700;flex:1}
+.rem-body{font-size:11px;color:var(--t2);line-height:1.5}
+.rem-body code{font-family:var(--mono);background:var(--bg3);padding:1px 4px;border-radius:3px;font-size:10px;color:#0a0a0a;font-weight:600}
+</style>
+<style id="mono-skin">
+/* ── mono skin ── */
+*{border-radius:0!important;text-shadow:none!important}
+html{background:#ffffff}
+::selection{background:#0a0a0a;color:#ffffff}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#d0d0d0}::-webkit-scrollbar-track{background:transparent}
+i[class^=mi-],i[class*=" mi-"]{display:inline-block;width:1em;height:1em;vertical-align:-.15em;background:currentColor;-webkit-mask:var(--mi) center/contain no-repeat;mask:var(--mi) center/contain no-repeat;font-style:normal}
+.mi-chart{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M4%2020h16M7%2017V9M12%2017V5M17%2017v-7%22/%3E%3C/svg%3E")}
+.mi-check{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22m5%2012%204.5%204.5L19%207%22/%3E%3C/svg%3E")}
+.mi-clip{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%225%22%20y=%224%22%20width=%2214%22%20height=%2217%22/%3E%3Cpath%20d=%22M9%204V2h6v2M8%2010h8M8%2014h8M8%2018h5%22/%3E%3C/svg%3E")}
+.mi-doc{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M6%202h8l5%205v15H6z%22/%3E%3Cpath%20d=%22M14%202v5h5M9%2012h6M9%2016h6%22/%3E%3C/svg%3E")}
+.mi-handshake{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M3%2011%208%206h4l2%202-3%203%203%203-2%202-3-3M12%206l4-1%205%206-5%205-2-2%22/%3E%3C/svg%3E")}
+.mi-mail{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%223%22%20y=%225%22%20width=%2218%22%20height=%2214%22/%3E%3Cpath%20d=%22m3%207%209%206%209-6%22/%3E%3C/svg%3E")}
+.mi-money{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%222%22%20y=%226%22%20width=%2220%22%20height=%2212%22/%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%223%22/%3E%3Cpath%20d=%22M6%2010v4M18%2010v4%22/%3E%3C/svg%3E")}
+.mi-note{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M4%2020h16M4%204h11v5h5v11H4z%22/%3E%3Cpath%20d=%22M15%204l5%205M8%2012h8M8%2016h6%22/%3E%3C/svg%3E")}
+.mi-pen{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M4%2020h4L19%209l-4-4L4%2016z%22/%3E%3Cpath%20d=%22M13%207l4%204%22/%3E%3C/svg%3E")}
+.mi-pin{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M12%2021s-6-6-6-11a6%206%200%200%201%2012%200c0%205-6%2011-6%2011z%22/%3E%3Ccircle%20cx=%2212%22%20cy=%2210%22%20r=%222%22/%3E%3C/svg%3E")}
+.mi-ruler{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M3%2017%2017%203l4%204L7%2021z%22/%3E%3Cpath%20d=%22m14%206%201.5%201.5M11%209l1.5%201.5M8%2012l1.5%201.5%22/%3E%3C/svg%3E")}
+.mi-warn{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M12%203%202%2021h20z%22/%3E%3Cpath%20d=%22M12%2010v5M12%2018v.5%22/%3E%3C/svg%3E")}
+.mi-x{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M6%206l12%2012M18%206%206%2018%22/%3E%3C/svg%3E")}</style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<div class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-mark">САВПД</div>
+    <div class="sb-logo-sub">Валидация пакетов документов</div>
+  </div>
+  <div class="sb-pkg">
+    <div class="sb-addr">Краснопрудная 22-24</div>
+    <div class="sb-meta">ПКРД-000530-25 · Кровля</div>
+    <div class="sb-score-row">
+      <div class="sb-score">94</div>
+      <div class="sb-bar"><div class="sb-bar-fill" style="width:94%"></div></div>
+    </div>
+  </div>
+  <div class="sb-section">Документы пакета</div>
+  <div class="sb-list" id="sb-list"></div>
+  <div class="sb-footer">
+    <div class="sb-footer-row"><span>Всего проверок</span><span class="v" style="color:var(--green)">82</span></div>
+    <div class="sb-footer-row"><span>Пройдено</span><span class="v" style="color:var(--green)">81</span></div>
+    <div class="sb-footer-row"><span>Предупреждений</span><span class="v" style="color:var(--amber)">1</span></div>
+    <div class="sb-footer-row"><span>Ошибок</span><span class="v" style="color:var(--green)">0</span></div>
+  </div>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+  <div class="header">
+    <div class="hdr-icon" id="hdr-icon"><i class=mi-doc></i></div>
+    <div>
+      <div class="hdr-title" id="hdr-title">Счёт №33</div>
+      <div class="hdr-file" id="hdr-file">счет.pdf</div>
+    </div>
+    <div class="hdr-spacer"></div>
+    <div class="hdr-badge" id="hdr-badge" style="background:var(--ggl);color:var(--green)">✓ 10/10 проверок</div>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════
+const DOCS = [
+  {
+    id:'schet', name:'Счёт №33', file:'счет.pdf', icon:'<i class=mi-doc></i>', status:'pass',
+    summary:{
+      sum:'30 109 031,53 ₽', nds:'5 429 497,49 ₽', to_pay:'25 692 936,86 ₽',
+      sum_label:'Сумма', nds_label:'НДС 22%', pay_label:'К оплате'
+    },
+    entities:[
+      {k:'Поставщик',v:'ООО "КИП 82"'},
+      {k:'ИНН',v:'7841068200'},
+      {k:'КПП',v:'781101001'},
+      {k:'Банк',v:'АЛЬФА-БАНК Филиал СПб'},
+      {k:'БИК',v:'044030786'},
+      {k:'Р/счёт',v:'40702810432220001395'},
+      {k:'Покупатель',v:'ФКР Москвы'},
+      {k:'ИНН покуп.',v:'7701090559'},
+      {k:'Дата',v:'07.04.2026'},
+      {k:'Основание',v:'ПКРД-000530-25 от 12.03.2025'},
+    ],
+    checks:[
+      {s:'pass',t:'Реквизиты поставщика = договору',d:'ИНН <code>7841068200</code>, КПП <code>781101001</code>, р/с <code>...1395</code> — совпадают с ДС Рек-2 от 24.12.2025',r:'Чеклист ФЭУ: п.1 «реквизиты»'},
+      {s:'pass',t:'Реквизиты покупателя = договору',d:'ФКР Москвы, ИНН <code>7701090559</code>, Проспект Мира д.9 стр.1',r:'Чеклист ФЭУ: п.1 «реквизиты»'},
+      {s:'pass',t:'Дата счёта — не более 1 мес. от поступления',d:'Счёт от <code>07.04.2026</code> — допустимый срок',r:'Чеклист ФЭУ: п.1 «проверка даты»'},
+      {s:'pass',t:'Сумма = КС-3',d:'Счёт: <code>30 109 031,53</code> = КС-3 №4: <code>30 109 031,53</code>',r:'Чеклист ФЭУ: п.1 «суммы с КС-3 и КС-2»'},
+      {s:'pass',t:'НДС = КС-3 и счёт-фактуре',d:'<code>5 429 497,49</code> — единообразно во всех документах',r:'Чеклист ФЭУ: п.1 «суммы»'},
+      {s:'pass',t:'Зачёт аванса корректен',d:'Аванс: <code>4 039 718,57</code> · За минусом: <code>26 069 312,96</code>',r:'Чеклист ФЭУ: п.1 «зачет аванса»'},
+      {s:'pass',t:'Возвратные средства',d:'<code>376 376,10</code> — совпадает с КС-2 поз.164 и КС-3',r:'Чеклист ФЭУ: п.1 «суммы»'},
+      {s:'pass',t:'К оплате = <code>25 692 936,86</code>',d:'Арифметика: 30 109 031,53 − 4 039 718,57 − 376 376,10 = 25 692 936,86 ✓',r:'Чеклист ФЭУ: п.1 «итоги счёта»'},
+      {s:'pass',t:'Подписи руководителя и бухгалтера',d:'Капустин М.Г. — руководитель; Капустин М.Г. — бухгалтер. Печать ООО "КИП 82"',r:'Чеклист ФЭУ: п.1 «наличие подписей»'},
+      {s:'pass',t:'Штрих-код присутствует',d:'Левый нижний угол — есть',r:'Чеклист ФЭУ: п.1 «штрих-код»'},
+    ]
+  },
+  {
+    id:'sf', name:'Счёт-фактура №34', file:'сч-фактура.pdf', icon:'<i class=mi-clip></i>', status:'pass',
+    summary:{sum:'24 679 534,04 ₽',nds:'5 429 497,49 ₽',to_pay:'30 109 031,53 ₽',sum_label:'Без НДС',nds_label:'НДС 22%',pay_label:'С НДС'},
+    entities:[
+      {k:'Продавец',v:'ООО "КИП 82"'},{k:'ИНН продавца',v:'7841068200'},
+      {k:'Покупатель',v:'ФКР Москвы'},{k:'ИНН покупателя',v:'7701090559'},
+      {k:'Дата',v:'26.02.2026'},{k:'К платёж. документу',v:'КС-2 №6 от 26.02.2026'},
+    ],
+    checks:[
+      {s:'pass',t:'Реквизиты продавца = договору',d:'ИНН/КПП <code>7841068200/781101001</code> — совпадают',r:'Чеклист ФЭУ: п.2 «реквизиты»'},
+      {s:'pass',t:'Реквизиты покупателя = договору',d:'ФКР Москвы, ИНН <code>7701090559</code>',r:'Чеклист ФЭУ: п.2 «реквизиты»'},
+      {s:'pass',t:'Дата = дате КС-2 и КС-3',d:'<code>26.02.2026</code> — совпадает',r:'Чеклист ФЭУ: п.2 «проверка даты с КС-2,КС-3»'},
+      {s:'pass',t:'Сумма с НДС = КС-3',d:'Графа 9: <code>30 109 031,53</code> = КС-3',r:'Чеклист ФЭУ: п.2 «суммы с КС-3, КС-2»'},
+      {s:'pass',t:'НДС 22% = <code>5 429 497,49</code>',d:'Ставка 22% — корректна (ФЗ-425, ДС НДС_ЭДО/26)',r:'Чеклист ФЭУ: п.2 «суммы»'},
+      {s:'pass',t:'Наименование работ соответствует',d:'«Выполнение работ по кап. ремонту… Краснопрудная ул. 22-24»',r:'Чеклист ФЭУ: п.2 «наименование»'},
+      {s:'pass',t:'Строка «документ об отгрузке»',d:'КС-2 №6 от 26.02.2026 — указан',r:'Чеклист ФЭУ: п.2 «строка документ об отгрузке»'},
+      {s:'pass',t:'Подписи руководителя и гл. бухгалтера',d:'Капустин М.Г.',r:'Чеклист ФЭУ: п.2 «наличие подписей»'},
+      {s:'pass',t:'Штрих-код присутствует',d:'Левый нижний угол',r:'Чеклист ФЭУ: п.2 «штрих-код»'},
+    ]
+  },
+  {
+    id:'ks3', name:'КС-3 №4', file:'КС-3__4.pdf', icon:'<i class=mi-chart></i>', status:'pass',
+    summary:{sum:'30 109 031,53 ₽',nds:'5 429 497,49 ₽',to_pay:'25 692 936,86 ₽',sum_label:'За период',nds_label:'НДС',pay_label:'К оплате'},
+    entities:[
+      {k:'Заказчик',v:'ФКР Москвы'},{k:'Подрядчик',v:'ООО "КИП 82"'},
+      {k:'Стройка',v:'Краснопрудная ул. 22-24'},{k:'Период',v:'01.02–28.02.2026'},
+      {k:'С начала года',v:'34 968 324,70'},{k:'Зачёт аванса',v:'4 039 718,57'},
+      {k:'Возвратные',v:'376 376,10'},{k:'Номер документа',v:'4'},
+    ],
+    checks:[
+      {s:'pass',t:'Реквизиты заказчика и подрядчика',d:'ФКР Москвы (ОКПО 42002071) / ООО "КИП 82" (ОКПО 20357804)',r:'Чеклист ФЭУ: п.3 «реквизиты»'},
+      {s:'pass',t:'Наименование организаций = договору',d:'Точное совпадение названий',r:'Чеклист ФЭУ: п.3 «наименования»'},
+      {s:'pass',t:'Номер и дата договора',d:'<code>ПКРД-000530-25 от 12.03.2025</code>',r:'Чеклист ФЭУ: п.3 «номер и дата договора»'},
+      {s:'pass',t:'Адрес объекта = договору',d:'Краснопрудная ул. 22-24',r:'Чеклист ФЭУ: п.3 «адрес»'},
+      {s:'pass',t:'Дата = КС-2, с-ф, Ф-5, акту зачёта',d:'<code>26.02.2026</code> — во всех документах',r:'Чеклист ФЭУ: п.3 «дата с КС-2, с-ф, Ф-5, актом зачёта»'},
+      {s:'pass',t:'Номер документа (накопительно)',d:'№4 — корректная последовательность',r:'Чеклист ФЭУ: п.3 «номер документа»'},
+      {s:'pass',t:'Отчётный период',d:'<code>01.02.2026 — 28.02.2026</code>',r:'Чеклист ФЭУ: п.3 «отчетный период»'},
+      {s:'pass',t:'Сумма за период = КС-2',d:'<code>30 109 031,53</code> = итого КС-2 №6',r:'Чеклист ФЭУ: п.3 «суммы с КС-2, Ф-5, счётом»'},
+      {s:'pass',t:'Нарастающий итог с начала года',d:'<code>34 968 324,70</code> = предыдущие + текущий период',r:'Чеклист ФЭУ: п.3 «нарастающий итог»'},
+      {s:'pass',t:'Зачёт аванса = счёту',d:'<code>4 039 718,57</code>',r:'Чеклист ФЭУ: п.3 «зачет аванса»'},
+      {s:'pass',t:'Возвратные средства = КС-2 поз.164',d:'<code>376 376,10</code>',r:'Чеклист ФЭУ: п.3 «возвратные средства»'},
+      {s:'pass',t:'Итого к оплате: арифметика',d:'30 109 031,53 − 4 039 718,57 − 376 376,10 = <code>25 692 936,86</code> ✓',r:'Чеклист ФЭУ: п.3 «расчёт итогов»'},
+      {s:'pass',t:'Стоимость ≤ договору',d:'<code>34 968 324,70</code> < <code>110 273 206,49</code>',r:'Чеклист ФЭУ: п.3 «сравнение стоимости с договором»'},
+      {s:'pass',t:'Подпись подрядчика + печать',d:'Генеральный директор Капустин М.Г. · Печать ООО "КИП 82"',r:'Чеклист ФЭУ: п.3 «подписи, печати»'},
+      {s:'pass',t:'Штрих-код',d:'Присутствует',r:'Чеклист ФЭУ: п.3 «штрих-код»'},
+    ]
+  },
+  {
+    id:'ks2', name:'КС-2 №6 — Ремонт крыши', file:'КС-2-__6-кровля.pdf', icon:'<i class=mi-doc></i>', status:'pass',
+    summary:{sum:'24 583 889,16 ₽',nds:'—',to_pay:'30 109 031,53 ₽',sum_label:'По смете (баз.)',nds_label:'—',pay_label:'С тенд. сниж.'},
+    entities:[
+      {k:'Заказчик',v:'ФКР Москвы'},{k:'Подрядчик',v:'ООО "КИП 82"'},
+      {k:'Объект',v:'Краснопрудная 22-24'},{k:'Период',v:'01.02–28.02.2026'},
+      {k:'Позиций',v:'164'},{k:'Страниц',v:'12'},
+      {k:'Возврат',v:'376 376,10'},{k:'СМР',v:'23 911 220,49'},
+    ],
+    checks:[
+      {s:'pass',t:'Реквизиты = договору',d:'Заказчик ФКР Москвы / Подрядчик ООО "КИП 82"',r:'Чеклист ФЭУ: п.4 «реквизиты»'},
+      {s:'pass',t:'Номер и дата договора',d:'<code>ПКРД-000530-25 от 12.03.2025</code>',r:'Чеклист ФЭУ: п.4 «номер и дата»'},
+      {s:'pass',t:'Адрес объекта',d:'Краснопрудная ул. 22-24 — совпадает',r:'Чеклист ФЭУ: п.4 «адрес»'},
+      {s:'pass',t:'Дата = КС-3, с-ф, Ф-5',d:'<code>26.02.2026</code> — все даты совпадают',r:'Чеклист ФЭУ: п.4 «дата с КС-3, с-ф, Ф-5»'},
+      {s:'pass',t:'Отчётный период',d:'<code>01.02.2026 — 28.02.2026</code> — один месяц',r:'Чеклист ФЭУ: п.4 «отчётный период»'},
+      {s:'pass',t:'Номер документа',d:'№6 — корректный',r:'Чеклист ФЭУ: п.4 «номер документа»'},
+      {s:'pass',t:'Итого с тенд. снижением = КС-3',d:'<code>30 109 031,53</code> = КС-3 №4',r:'Чеклист ФЭУ: п.4 «суммы с КС-3»'},
+      {s:'pass',t:'Стоимость ≤ договору',d:'<code>30 109 031,53</code> < <code>110 273 206,49</code>',r:'Чеклист ФЭУ: п.4 «сравнение с договором»'},
+      {s:'pass',t:'164 позиции по 10 разделам',d:'Дер.конструкции, Обрешётка, Обработка, Покрытие, Выходы, Мет.конструкции, Вентшахты, Утепление, Люки, Стилобата, Прочие, Возврат',r:'Проверка полноты'},
+      {s:'pass',t:'Подписи и печати',d:'Тушев Н.В., Сосина А.Г. (ГАУ) · Печать Филиала',r:'Чеклист ФЭУ: п.4 «подписи, печати»'},
+    ]
+  },
+  {
+    id:'f5', name:'Акт приёмки Ф-5 — Кровля', file:'Акт_приемки_Ф-5_кровля.pdf', icon:'<i class=mi-pen></i>', status:'warn',
+    summary:{sum:'30 109 031,53 ₽',nds:'—',to_pay:'644 333,27 ₽',sum_label:'Стоимость КСП',nds_label:'—',pay_label:'Стоимость СК'},
+    entities:[
+      {k:'Приложение',v:'№7 к Договору'},{k:'Акт',v:'004744-26'},
+      {k:'Дата',v:'26.02.2026'},{k:'Система',v:'Ремонт крыши'},
+      {k:'Начало работ',v:'26.06.2025'},{k:'Окончание',v:'26.02.2026'},
+      {k:'По договору',v:'56 462 894,00'},{k:'Факт (п.10)',v:'30 109 031,53'},
+    ],
+    checks:[
+      {s:'pass',t:'Номер и дата договора',d:'<code>ПКРД-000530-25 от 12.03.2025</code>',r:'Чеклист ФЭУ: п.5 «номер и дата»'},
+      {s:'pass',t:'Наименование организаций',d:'Заказчик ФКР / Подрядчик ООО "КИП 82" / Проект ООО "КИП 82"',r:'Чеклист ФЭУ: п.5 «наименования»'},
+      {s:'pass',t:'Адрес объекта',d:'Краснопрудная ул. 22-24, ЦАО',r:'Чеклист ФЭУ: п.5 «адрес»'},
+      {s:'pass',t:'Комиссия: 9 членов',d:'Алимагомедов (Заказчик), Смирнов (СК), Капустин (Подрядчик + Проект), Глинова (депутат), Попова + Малышева (собственники), Церенов (управление), Корнилов (управа)',r:'Чеклист ФЭУ: п.5 «все представители комиссии»'},
+      {s:'pass',t:'Дата = КС-3, КС-2, акту зачёта',d:'<code>26.02.2026</code>',r:'Чеклист ФЭУ: п.5 «дата с КС-3, КС-2»'},
+      {s:'pass',t:'Начало и окончание работ',d:'<code>26.06.2025 — 26.02.2026</code> — в пределах договора',r:'Чеклист ФЭУ: п.5 «сроки»'},
+      {s:'pass',t:'Стоимость (п.7) = КС-3, КС-2',d:'<code>30 109 031,53</code> ₽ · Совпадает',r:'Чеклист ФЭУ: п.5 «стоимость = КС-3, КС-2»'},
+      {s:'warn',t:'Факт. стоимость (п.10) < сметной (п.8)',d:'Факт: <code>30 109 031,53</code> · Смета: <code>38 895 090,66</code> · Разница: <code>8 786 059,13</code> — неполное освоение (допустимо при поэтапной сдаче)',r:'Чеклист ФЭУ: п.5 «сравнение с КСП (превышение)»'},
+      {s:'pass',t:'Стоимость СК + договор СК',d:'<code>644 333,27</code> · Договор СК-000013-25 от 17.02.2025',r:'Чеклист ФЭУ: п.5 «проверка суммы СК»'},
+      {s:'pass',t:'Подписи всех членов + печати',d:'9 подписей с расшифровкой + печати 4 организаций',r:'Чеклист ФЭУ: п.5 «подписи и печати»'},
+      {s:'pass',t:'Решение приёмочной комиссии',d:'Текст: «работы выполнены в полном объёме… Согласно КС-2»',r:'Чеклист ФЭУ: п.5 «текст решения»'},
+      {s:'pass',t:'Штрих-код',d:'<code>0019001299382</code> — присутствует',r:'Чеклист ФЭУ: п.5 «штрих-код»'},
+    ]
+  },
+  {
+    id:'zachet', name:'Акт зачёта требований', file:'Акт_зачета_требований.pdf', icon:'<i class=mi-handshake></i>', status:'pass',
+    summary:{sum:'30 109 031,53 ₽',nds:'5 429 497,49 ₽',to_pay:'29 732 655,43 ₽',sum_label:'Сумма работ',nds_label:'НДС',pay_label:'К оплате'},
+    entities:[
+      {k:'Заказчик',v:'ФКР — Алимагомедов'},{k:'Подрядчик',v:'ООО "КИП 82" — Капустин'},
+      {k:'Дата',v:'26.02.2026'},{k:'Возвратные',v:'376 376,10'},
+    ],
+    checks:[
+      {s:'pass',t:'Сумма = КС-3, КС-2',d:'<code>30 109 031,53</code>',r:'Чеклист ФЭУ: п.6 «суммы с КС-3 и КС-2»'},
+      {s:'pass',t:'НДС = счёту, КС-3',d:'<code>5 429 497,49</code>',r:'Чеклист ФЭУ: п.6 «суммы»'},
+      {s:'pass',t:'Возвратные средства',d:'<code>376 376,10</code> ₽ — цветные и чёрные металлы (лом)',r:'Чеклист ФЭУ: п.6 «суммы»'},
+      {s:'pass',t:'Стоимость прописью = цифрам',d:'«Двадцать девять миллионов семьсот тридцать два… руб. 43 коп.» = <code>29 732 655,43</code> ✓',r:'Чеклист ФЭУ: п.6 «прописью»'},
+      {s:'pass',t:'Номер и дата договора',d:'<code>ПКРД-000530-25 от 12.03.2025</code>',r:'Чеклист ФЭУ: п.6 «номер и дата»'},
+      {s:'pass',t:'Адрес = договору',d:'Краснопрудная ул. 22-24',r:'Чеклист ФЭУ: п.6 «адрес»'},
+      {s:'pass',t:'Подписи + печати',d:'Алимагомедов (ФКР) + Капустин (КИП 82) · Печати обеих сторон',r:'Чеклист ФЭУ: п.6 «подписи, печати»'},
+    ]
+  },
+  {
+    id:'exec', name:'Исполнительная смета', file:'Исполнительная_смета.pdf', icon:'<i class=mi-money></i>', status:'pass',
+    summary:{sum:'30 109 031,53 ₽',nds:'5 018 171,92 ₽',to_pay:'376 376,10 ₽',sum_label:'Итого с тенд.',nds_label:'НДС',pay_label:'Возврат'},
+    entities:[
+      {k:'Наименование',v:'Ремонт крыши'},{k:'Смета №',v:'02-01-02'},
+      {k:'СМР',v:'23 911 220,49'},{k:'Возврат',v:'376 376,10'},
+    ],
+    checks:[
+      {s:'pass',t:'Итого = КС-2, КС-3',d:'<code>30 109 031,53</code> — точное совпадение',r:'Сверка с КС-2'},
+      {s:'pass',t:'Строительно-монтажные = КС-2',d:'<code>23 911 220,49</code>',r:'Сверка разделов'},
+      {s:'pass',t:'Возвратные средства',d:'<code>376 376,10</code> — совпадает',r:'Сверка с КС-2 поз.164'},
+      {s:'pass',t:'Подписи Тушев, Сосина',d:'Инженеры ГАУ МосжилНИИпроект',r:'Подписи'},
+    ]
+  },
+  {
+    id:'local', name:'Локальная смета ЛС 02-01-02', file:'Локальная_смета.pdf', icon:'<i class=mi-ruler></i>', status:'pass',
+    summary:{sum:'24 583 889,16 ₽',nds:'5 429 497,49 ₽',to_pay:'30 109 031,53 ₽',sum_label:'Базис',nds_label:'НДС 22%',pay_label:'Текущие цены'},
+    entities:[
+      {k:'Номер',v:'ЛС 02-01-02'},{k:'Основание',v:'чертежи AP.C, KP.C'},
+      {k:'Позиций',v:'164'},{k:'Коэфф. пересчёта',v:'ТСН-2001 МГЭ №215 II кв 2025'},
+    ],
+    checks:[
+      {s:'pass',t:'Итого = исп. смете и КС-2',d:'<code>30 109 031,53</code> (текущие цены)',r:'Сверка'},
+      {s:'pass',t:'Структура: 164 позиции × 12 стр.',d:'Все разделы кровли',r:'Полнота'},
+      {s:'pass',t:'Согласовано тремя сторонами',d:'Проект. орг. + Подрядчик + Заказчик',r:'Подписи'},
+    ]
+  },
+  {
+    id:'contract', name:'Договор + 5 ДС', file:'Договор + 5 Д-С', icon:'<i class=mi-note></i>', status:'pass',
+    summary:{sum:'110 273 206,49 ₽',nds:'—',to_pay:'—',sum_label:'Цена договора',nds_label:'—',pay_label:'—'},
+    entities:[
+      {k:'Договор',v:'ПКРД-000530-25'},{k:'Дата',v:'12.03.2025'},
+      {k:'Заказчик',v:'ФКР Москвы — Рябоненко П.В.'},{k:'Подрядчик',v:'ООО "КИП 82" — Капустин М.Г.'},
+      {k:'ДС НДС_ЭДО/26',v:'НДС 20→22%'},{k:'ДС Рек-2',v:'Реквизиты АльфаБанк'},
+    ],
+    checks:[
+      {s:'pass',t:'Договор ПКРД-000530-25 действует',d:'Сумма: <code>110 273 206,49</code> ₽',r:'Статус договора'},
+      {s:'pass',t:'ДС НДС_ЭДО/26: НДС 20% → 22%',d:'С 01.01.2026 по ФЗ-425. Подписано 25.02.2026',r:'Актуальная ставка'},
+      {s:'pass',t:'ДС Рек-2: реквизиты актуальны',d:'Р/с АЛЬФА-БАНК СПб от 24.12.2025 — последнее',r:'Реквизиты'},
+      {s:'pass',t:'ДС ТРГ-1: стоимость и графики',d:'<code>110 273 206,49</code> · Протокол аукциона 24.02.2025',r:'Цена договора'},
+      {s:'pass',t:'ДС НДС_ЭДО/26-2: регламент ЭДО',d:'Обмен через ИС РСКР / оператор ЭДО',r:'Формат обмена'},
+    ]
+  },
+  {
+    id:'pismo', name:'Сопроводительное письмо', file:'письмо.pdf', icon:'<i class=mi-mail></i>', status:'pass',
+    summary:{sum:'—',nds:'—',to_pay:'—',sum_label:'—',nds_label:'—',pay_label:'—'},
+    entities:[
+      {k:'Кому',v:'П.В. Рябоненко, ФКР'},{k:'От',v:'Р.И. Алимагомедов'},
+      {k:'Тема',v:'Приём пакета на оплату'},
+    ],
+    checks:[
+      {s:'pass',t:'Адресат: П.В. Рябоненко',d:'Зам. генерального директора ФКР Москвы',r:'Адресация'},
+      {s:'pass',t:'Подпись и печать',d:'Р.И. Алимагомедов, Начальник УСК по ЦАО и ОКН',r:'Подписи'},
+      {s:'pass',t:'Ссылка на договор и систему',d:'ПКРД-000530-25 · Ремонт крыши',r:'Содержание'},
+    ]
+  },
+];
+
+let activeDoc = DOCS[0];
+
+// ════════════════════════════════════════════
+// SIDEBAR
+// ════════════════════════════════════════════
+function renderSidebar(){
+  const list = document.getElementById('sb-list');
+  list.innerHTML = DOCS.map(d=>{
+    const pass = d.checks.filter(c=>c.s==='pass').length;
+    const total = d.checks.length;
+    const st = d.status==='pass'?'<i class=mi-check></i>':d.status==='warn'?'<i class=mi-warn></i>':'<i class=mi-x></i>';
+    const isAct = d.id===activeDoc.id;
+    return `<div class="sb-item ${isAct?'act':''}" onclick="selectDoc('${d.id}')">
+      <div class="icon">${d.icon}</div>
+      <div class="name">${d.name}</div>
+      <div class="cnt">${pass}/${total}</div>
+      <div class="st">${st}</div>
+    </div>`;
+  }).join('');
+}
+
+function selectDoc(id){
+  activeDoc = DOCS.find(d=>d.id===id) || DOCS[0];
+  renderSidebar();
+  renderDoc();
+}
+
+// ════════════════════════════════════════════
+// DOC VIEW
+// ════════════════════════════════════════════
+function renderDoc(){
+  const d = activeDoc;
+  const pass = d.checks.filter(c=>c.s==='pass').length;
+  const warn = d.checks.filter(c=>c.s==='warn').length;
+  const fail = d.checks.filter(c=>c.s==='fail').length;
+  const total = d.checks.length;
+
+  // Header
+  document.getElementById('hdr-icon').textContent = d.icon;
+  document.getElementById('hdr-title').textContent = d.name;
+  document.getElementById('hdr-file').textContent = d.file;
+  const hb = document.getElementById('hdr-badge');
+  if(fail>0){hb.style.background='var(--rgl)';hb.style.color='var(--red)';hb.textContent=`✗ ${fail} ошиб.`;}
+  else if(warn>0){hb.style.background='var(--agl)';hb.style.color='var(--amber)';hb.textContent=`! ${pass}/${total} · ${warn} предупр.`;}
+  else{hb.style.background='var(--ggl)';hb.style.color='var(--green)';hb.textContent=`✓ ${pass}/${total} проверок`;}
+
+  const c = document.getElementById('content');
+  const hasSummary = d.summary.sum !== '—';
+
+  c.innerHTML = `
+    ${hasSummary?`<div class="doc-summary">
+      <div class="ds-card"><div class="label">${d.summary.sum_label}</div><div class="val" style="color:var(--t)">${d.summary.sum}</div></div>
+      <div class="ds-card"><div class="label">${d.summary.nds_label}</div><div class="val" style="color:var(--t2)">${d.summary.nds}</div></div>
+      <div class="ds-card"><div class="label">${d.summary.pay_label}</div><div class="val" style="color:var(--teal)">${d.summary.to_pay}</div></div>
+    </div>`:''}
+
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--t3);margin-bottom:6px">Извлечённые данные</div>
+    <div class="entities">
+      ${d.entities.map(e=>`<div class="ent ok"><div class="k">${e.k}</div><div class="v">${e.v}</div></div>`).join('')}
+    </div>
+
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--t3);margin:12px 0 8px">Проверки по чеклисту ФЭУ — ${total} правил</div>
+    ${d.checks.map(ch=>`<div class="check ${ch.s}">
+      <div class="ci">${ch.s==='pass'?'<i class=mi-check></i>':ch.s==='warn'?'<i class=mi-warn></i>':'<i class=mi-x></i>'}</div>
+      <div class="ct">
+        <div class="ct-title">${ch.t}</div>
+        ${ch.d?`<div class="ct-detail">${ch.d}</div>`:''}
+        ${ch.r?`<div class="ct-rule"><i class=mi-pin></i> ${ch.r}</div>`:''}
+      </div>
+    </div>`).join('')}
+
+    ${warn>0?`<div style="margin-top:16px"><div class="rem warn">
+      <div class="rem-hdr">
+        <span class="rem-badge" style="background:var(--agl);color:var(--amber)">ВНИМАНИЕ</span>
+        <span class="rem-title">Требует проверки специалистом</span>
+      </div>
+      <div class="rem-body">Документ содержит ${warn} предупреждение. Не является блокирующей ошибкой, но рекомендуется проверить вручную перед одобрением оплаты.</div>
+    </div></div>`:''}
+  `;
+  c.scrollTop = 0;
+}
+
+// INIT
+function __init(){ renderSidebar(); renderDoc(); }
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',__init);
+else __init();
+</script>
+<!-- KAPREM BACK (embedded via Blob) -->
+<button id="kapremBack" title="Назад к презентации">← Назад</button>
+<style>
+#kapremBack{position:fixed;top:12px;right:12px;z-index:99999;
+  font-family:'Golos Text',system-ui,sans-serif;font-weight:700;font-size:13px;
+  padding:9px 15px;border-radius:10px;border:1.5px solid #f4f4f4;cursor:pointer;
+  background:rgba(255,255,255,.92);color:#0a0a0a;
+  box-shadow:none;backdrop-filter:blur(8px);
+  display:flex;align-items:center;gap:6px;transition:all .15s}
+#kapremBack:hover{border-color:#0a0a0a;color:#0a0a0a;transform:translateY(-1px)}
+@media print{#kapremBack{display:none}}
+</style>
+<script>
+(function(){
+  var b=document.getElementById('kapremBack');
+  b.addEventListener('click',function(){
+    // сообщаем родительскому окну (презентации «Буран») закрыть демо
+    try{ if(window.parent && window.parent!==window){ window.parent.postMessage('kaprem-close-demo','*'); return; } }catch(e){}
+    // запасной путь — закрыть вкладку
+    try{ window.close(); }catch(e){}
+  });
+})();
+
+;(function(){try{
+  var __reinit=function(){ if(typeof __init==='function'){ try{__init();}catch(e){} } };
+  if(document.readyState==='complete') requestAnimationFrame(__reinit);
+  window.addEventListener('load', function(){ requestAnimationFrame(__reinit); });
+}catch(e){}})();
+</script>
+
+<script>(function(){var R=/<i class=mi-[a-z]+><\/i>/;function fix(root){if(!root||root.nodeType!==1)return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),l=[],n;while(n=w.nextNode()){var pn=n.parentNode&&n.parentNode.tagName;if(pn==='SCRIPT'||pn==='STYLE'||pn==='TEMPLATE'||pn==='TEXTAREA')continue;if(R.test(n.nodeValue))l.push(n)}for(var i=0;i<l.length;i++){var s=document.createElement('span');s.innerHTML=l[i].nodeValue;var f=document.createDocumentFragment();while(s.firstChild)f.appendChild(s.firstChild);l[i].parentNode.replaceChild(f,l[i])}}new MutationObserver(function(m){for(var i=0;i<m.length;i++){var x=m[i];if(x.type==='characterData'){fix(x.target.parentNode)}for(var j=0;j<x.addedNodes.length;j++){var a=x.addedNodes[j];fix(a.nodeType===3?a.parentNode:a)}}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});if(document.readyState!=='loading')fix(document.body);else document.addEventListener('DOMContentLoaded',function(){fix(document.body)});})()</script>
+</body>
+</html>
+

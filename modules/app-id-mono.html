@@ -1,0 +1,487 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ИД · Проверка исполнительной документации</title>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="mono-skin">
+/* ── mono skin ── */
+*{border-radius:0!important;text-shadow:none!important}
+html{background:#ffffff}
+::selection{background:#0a0a0a;color:#ffffff}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#d0d0d0}::-webkit-scrollbar-track{background:transparent}
+i[class^=mi-],i[class*=" mi-"]{display:inline-block;width:1em;height:1em;vertical-align:-.15em;background:currentColor;-webkit-mask:var(--mi) center/contain no-repeat;mask:var(--mi) center/contain no-repeat;font-style:normal}
+.mi-box{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M3%207l9-4%209%204v10l-9%204-9-4z%22/%3E%3Cpath%20d=%22M3%207l9%204%209-4M12%2011v10%22/%3E%3C/svg%3E")}
+.mi-calendar{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%223%22%20y=%225%22%20width=%2218%22%20height=%2216%22/%3E%3Cpath%20d=%22M3%2010h18M8%203v4M16%203v4%22/%3E%3C/svg%3E")}
+.mi-chart{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M4%2020h16M7%2017V9M12%2017V5M17%2017v-7%22/%3E%3C/svg%3E")}
+.mi-check{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22m5%2012%204.5%204.5L19%207%22/%3E%3C/svg%3E")}
+.mi-clip{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%225%22%20y=%224%22%20width=%2214%22%20height=%2217%22/%3E%3Cpath%20d=%22M9%204V2h6v2M8%2010h8M8%2014h8M8%2018h5%22/%3E%3C/svg%3E")}
+.mi-doc{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M6%202h8l5%205v15H6z%22/%3E%3Cpath%20d=%22M14%202v5h5M9%2012h6M9%2016h6%22/%3E%3C/svg%3E")}
+.mi-folder{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M3%205h6l2%202h10v12H3z%22/%3E%3C/svg%3E")}
+.mi-link{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M10%2014a4%204%200%200%200%205.7%200l3-3a4%204%200%200%200-5.7-5.7l-1%201%22/%3E%3Cpath%20d=%22M14%2010a4%204%200%200%200-5.7%200l-3%203a4%204%200%200%200%205.7%205.7l1-1%22/%3E%3C/svg%3E")}
+.mi-pen{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M4%2020h4L19%209l-4-4L4%2016z%22/%3E%3Cpath%20d=%22M13%207l4%204%22/%3E%3C/svg%3E")}
+.mi-trend{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M3%2017l6-6%204%204%208-8M15%207h6v6%22/%3E%3C/svg%3E")}
+.mi-warn{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M12%203%202%2021h20z%22/%3E%3Cpath%20d=%22M12%2010v5M12%2018v.5%22/%3E%3C/svg%3E")}</style>
+</head>
+<body>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#fafafa;--bg3:#f4f4f4;--bg4:#ededed;
+  --b:#e4e4e4;--b2:#d0d0d0;--b3:#b4b4b4;
+  --t:#0a0a0a;--t2:#5c5c5c;--t3:#8f8f8f;
+  --blue:#0a0a0a;--bluedim:#f4f4f4;--blueb:#d0d0d0;
+  --green:#0a0a0a;--greendim:#f4f4f4;--greenb:#d0d0d0;
+  --amber:#0a0a0a;--amberdim:#f4f4f4;--amberb:#d0d0d0;
+  --red:#a81f12;--reddim:rgba(168,31,18,.07);--redb:rgba(168,31,18,.4);
+  --teal:#0a0a0a;--tealdim:#f4f4f4;--tealb:#d0d0d0;
+  --purple:#0a0a0a;--purpledim:#f4f4f4;--purpleb:#d0d0d0;
+  font-size:13px;
+}
+body{background:var(--bg);color:var(--t);font-family:'Golos Text',system-ui,sans-serif;line-height:1.4}
+.wrap{padding:16px;max-width:800px;margin:0 auto}
+
+/* HEADER */
+.header{background:var(--bg2);border:1px solid var(--b);border-radius:14px;padding:16px 20px;margin-bottom:14px}
+.header-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.header-left{display:flex;align-items:center;gap:12px}
+.h-icon{width:42px;height:42px;border-radius:10px;background:var(--bluedim);border:1px solid var(--blueb);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.h-icon svg{width:18px;height:18px;stroke:var(--blue);fill:none;stroke-width:1.8}
+.h-title{font-size:14px;font-weight:700;color:var(--t);margin-bottom:2px}
+.h-meta{font-size:10px;color:var(--t2);font-family:monospace;line-height:1.6}
+.h-status{display:flex;align-items:center;gap:6px;background:var(--greendim);border:1px solid var(--greenb);border-radius:20px;padding:6px 14px;font-size:11px;font-weight:700;color:var(--green);flex-shrink:0}
+.h-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ОБЩИЙ ПРОГРЕСС */
+.main-progress{margin-bottom:6px}
+.mp-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.mp-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--t2)}
+.mp-pct{font-size:22px;font-weight:800;color:var(--green);font-family:monospace}
+.mp-track{height:10px;background:var(--bg3);border-radius:6px;overflow:hidden;border:1px solid var(--b)}
+.mp-fill{height:10px;border-radius:6px;background:#0a0a0a;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.mp-sub{font-size:10px;color:var(--t2);margin-top:4px}
+
+/* KPI TILES */
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.kpi-tile{background:var(--bg2);border:1px solid var(--b);border-radius:11px;padding:11px 12px;text-align:center;position:relative;overflow:hidden}
+.kpi-stripe{position:absolute;top:0;left:0;right:0;height:3px;border-radius:11px 11px 0 0}
+.kpi-val{font-size:20px;font-weight:800;font-family:monospace;line-height:1;margin-bottom:3px}
+.kpi-lbl{font-size:9px;color:var(--t2);text-transform:uppercase;letter-spacing:.8px;line-height:1.3}
+.kpi-sub{font-size:9px;color:var(--t3);margin-top:2px}
+
+/* TABS */
+.tabs{display:flex;gap:4px;background:var(--bg3);border:1px solid var(--b);border-radius:10px;padding:4px;margin-bottom:12px}
+.tab{flex:1;padding:7px 8px;border-radius:7px;cursor:pointer;font-size:11px;font-weight:600;color:var(--t2);text-align:center;transition:all .15s}
+.tab.on{background:var(--bg2);color:var(--t);border:1px solid var(--b2);box-shadow:none}
+.tab:hover:not(.on){color:var(--t);background:var(--bg4)}
+
+.panel{display:none}
+.panel.on{display:block}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--b);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bg3)}
+.card-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--t2);display:flex;align-items:center;gap:6px}
+.badge{font-size:9px;font-weight:700;padding:3px 9px;border-radius:20px}
+.badge-ok{background:var(--greendim);color:var(--green);border:1px solid var(--greenb)}
+.badge-warn{background:var(--amberdim);color:var(--amber);border:1px solid var(--amberb)}
+.badge-info{background:var(--bluedim);color:var(--blue);border:1px solid var(--blueb)}
+
+/* КАТЕГОРИИ ПРОВЕРКИ — ПРОГРЕСС-БАРЫ */
+.check-section{padding:14px}
+.check-item{margin-bottom:14px}
+.check-item:last-child{margin-bottom:0}
+.ci-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.ci-left{display:flex;align-items:center;gap:8px}
+.ci-icon{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.ci-name{font-size:12px;font-weight:600;color:var(--t)}
+.ci-sub{font-size:9px;color:var(--t2);margin-top:1px}
+.ci-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.ci-score{font-size:12px;font-weight:700;font-family:monospace}
+.ci-badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px}
+.track{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden;border:1px solid var(--b)}
+.fill{height:8px;border-radius:4px;transition:width 1.4s cubic-bezier(.4,0,.2,1)}
+.ci-detail{font-size:10px;color:var(--t2);margin-top:5px;padding-left:34px;line-height:1.5}
+
+/* DOC LIST */
+.doc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
+.doc-item{background:var(--bg3);border:1px solid var(--b);border-radius:10px;padding:10px 12px;display:flex;align-items:flex-start;gap:8px}
+.doc-item.ok{border-color:var(--greenb);background:var(--greendim)}
+.doc-item.warn{border-color:var(--amberb);background:var(--amberdim)}
+.dchk{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0;margin-top:1px}
+.dchk.ok{background:var(--green);color:#ffffff}
+.dchk.warn{background:var(--amber);color:#ffffff}
+.dbody{flex:1;min-width:0}
+.dname{font-size:11px;font-weight:700;color:var(--t);margin-bottom:2px}
+.ddetail{font-size:9px;color:var(--t2);line-height:1.5}
+.dtag{display:inline-block;font-size:8px;font-weight:700;padding:2px 6px;border-radius:5px;margin-top:3px}
+.dtag-ok{background:var(--greenb);color:#0a0a0a}
+.dtag-warn{background:var(--amberb);color:#0a0a0a}
+
+/* KS TABLE */
+.ks-table{width:100%;border-collapse:collapse}
+.ks-table th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--t2);padding:8px 10px;border-bottom:1px solid var(--b);background:var(--bg3);text-align:left;font-family:monospace}
+.ks-table td{padding:9px 10px;font-size:11px;border-bottom:1px solid var(--bg3);vertical-align:middle}
+.ks-table tr:last-child td{border:none}
+.ks-table tbody tr:hover td{background:var(--bg3)}
+.td-code{font-family:monospace;font-size:9px;color:var(--t2)}
+.td-num{font-family:monospace;font-weight:700;text-align:right;white-space:nowrap}
+.aosr-tag{font-size:9px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--bluedim);color:var(--blue);border:1px solid var(--blueb);font-family:monospace;white-space:nowrap}
+.match-ok{color:var(--green);font-size:15px;text-align:center}
+.match-err{color:var(--red);font-size:15px;text-align:center}
+
+/* SOP TABLE */
+.sop-hdr{display:grid;grid-template-columns:24px 1fr 68px 68px 72px 80px;gap:6px;padding:7px 14px;background:var(--bg3);border-bottom:1px solid var(--b)}
+.sop-hdr span{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--t2);font-family:monospace}
+.sop-hdr span:nth-child(n+3){text-align:right}
+.sop-row{display:grid;grid-template-columns:24px 1fr 68px 68px 72px 80px;gap:6px;padding:9px 14px;border-bottom:1px solid var(--bg3);align-items:center}
+.sop-row:last-child{border:none}
+.sop-row:hover{background:var(--bg3)}
+.sop-n{font-family:monospace;font-size:10px;color:var(--t2);text-align:center}
+.sop-name{font-size:11px;font-weight:600;color:var(--t);line-height:1.3}
+.sop-code{font-size:9px;color:var(--t3);font-family:monospace;margin-top:1px}
+.sop-val{font-family:monospace;font-size:11px;font-weight:700;text-align:right}
+
+/* NOTE */
+.note{background:var(--amberdim);border:1px solid var(--amberb);border-radius:10px;padding:11px 14px;margin-bottom:10px}
+.note-title{font-size:10px;font-weight:700;color:var(--amber);margin-bottom:4px}
+.note-text{font-size:10px;color:#0a0a0a;line-height:1.6}
+
+/* VERDICT */
+.verdict{background:var(--greendim);border:1px solid var(--greenb);border-radius:11px;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.v-icon{width:34px;height:34px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;color:#ffffff}
+.v-title{font-size:13px;font-weight:700;color:var(--green);margin-bottom:2px}
+.v-sub{font-size:10px;color:#0a0a0a;line-height:1.5}
+
+/* TIMELINE */
+.timeline{padding:12px 14px}
+.tl-item{display:flex;gap:10px;margin-bottom:10px}
+.tl-item:last-child{margin-bottom:0}
+.tl-left{display:flex;flex-direction:column;align-items:center;gap:0;flex-shrink:0;width:36px}
+.tl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.tl-line{width:2px;flex:1;background:var(--b);margin:2px auto;min-height:14px}
+.tl-content{flex:1;padding-bottom:6px}
+.tl-date{font-size:9px;font-family:monospace;color:var(--t2);font-weight:700}
+.tl-act{font-size:11px;font-weight:600;color:var(--t);margin-bottom:1px}
+.tl-detail{font-size:9px;color:var(--t2)}
+
+.sec-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--t2);margin-bottom:7px;padding-left:1px}
+</style>
+
+<div class="wrap">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="header-left">
+      <div class="h-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <div>
+        <div class="h-title">г. Москва, ЗАО, Раменки ул. 25 к.1</div>
+        <div class="h-meta">ПКРД-000792-25 · Система водоотведения К1 · КС-2 №1 · 01.04–30.04.2026</div>
+      </div>
+    </div>
+    <div class="h-status" style="display:flex;gap:8px;align-items:center">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--teal);background:rgba(10,10,10,0.06);border:1px solid rgba(10,10,10,0.18);padding:5px 11px;border-radius:8px;white-space:nowrap">⏱ Проверка комплекта — от 5 минут</span>
+      <span style="display:flex;align-items:center;gap:6px"><div class="h-dot"></div>ИД принята</span>
+    </div>
+  </div>
+  <!-- ОБЩИЙ ПРОГРЕСС -->
+  <div class="main-progress">
+    <div class="mp-top">
+      <span class="mp-label">Общий прогресс проверки</span>
+      <span class="mp-pct">94%</span>
+    </div>
+    <div class="mp-track"><div class="mp-fill" style="width:94%"></div></div>
+    <div class="mp-sub">22 из 23 критериев выполнено · 1 замечание (некритичное)</div>
+  </div>
+</div>
+
+<!-- KPI -->
+<div class="kpi-grid">
+  <div class="kpi-tile">
+    <div class="kpi-stripe" style="background:var(--green)"></div>
+    <div class="kpi-val" style="color:var(--green)">7/7</div>
+    <div class="kpi-lbl">АОСР</div>
+    <div class="kpi-sub">все подписаны</div>
+  </div>
+  <div class="kpi-tile">
+    <div class="kpi-stripe" style="background:var(--blue)"></div>
+    <div class="kpi-val" style="color:var(--blue)">7/7</div>
+    <div class="kpi-lbl">Позиции КС-2</div>
+    <div class="kpi-sub">все закрыты</div>
+  </div>
+  <div class="kpi-tile">
+    <div class="kpi-stripe" style="background:var(--teal)"></div>
+    <div class="kpi-val" style="color:var(--teal)">7</div>
+    <div class="kpi-lbl">Исп. схем</div>
+    <div class="kpi-sub">листов ИД</div>
+  </div>
+  <div class="kpi-tile">
+    <div class="kpi-stripe" style="background:var(--amber)"></div>
+    <div class="kpi-val" style="color:var(--amber)">3</div>
+    <div class="kpi-lbl">Отклонения</div>
+    <div class="kpi-sub">≤ объём ПСД</div>
+  </div>
+  <div class="kpi-tile">
+    <div class="kpi-stripe" style="background:var(--purple)"></div>
+    <div class="kpi-val" style="color:var(--purple)">1</div>
+    <div class="kpi-lbl">Замечание</div>
+    <div class="kpi-sub">некритичное</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab on" onclick="sw(0)"><i class=mi-chart></i> Дашборд</div>
+  <div class="tab" onclick="sw(1)"><i class=mi-clip></i> Состав ИД</div>
+  <div class="tab" onclick="sw(2)"><i class=mi-link></i> КС-2 / АОСР</div>
+  <div class="tab" onclick="sw(3)"><i class=mi-trend></i> Объёмы ВОР</div>
+</div>
+
+<!-- ════ TAB 0: DASHBOARD ════ -->
+<div class="panel on" id="p0">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-title"><i class=mi-chart></i> Прогресс по категориям проверки</div>
+      <span class="badge badge-ok">94% выполнено</span>
+    </div>
+    <div class="check-section" id="check-cats"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-title"><i class=mi-calendar></i> Хронология ИД</div>
+      <span class="badge badge-info">14.01 – 20.04.2026</span>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot" style="background:var(--blue)"></div><div class="tl-line"></div></div>
+        <div class="tl-content"><div class="tl-date">14.01.2026</div><div class="tl-act">Старт работ · Открытие журналов</div><div class="tl-detail">ЖВК начат · ОЖР №1 открыт · первые поставки материалов</div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot" style="background:var(--blue)"></div><div class="tl-line"></div></div>
+        <div class="tl-content"><div class="tl-date">14–21.01.2026</div><div class="tl-act">Демонтаж и монтаж трубопроводов</div><div class="tl-detail">ОЖР: записи 1–8 · работы по трубам Ду100 и Ду150</div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot" style="background:var(--green)"></div><div class="tl-line"></div></div>
+        <div class="tl-content"><div class="tl-date">21.01.2026</div><div class="tl-act">АОСР №1–4 подписаны</div><div class="tl-detail">Демонтаж Ду100 · Монтаж Ду100 · Демонтаж Ду150 · Монтаж Ду150</div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot" style="background:var(--green)"></div><div class="tl-line"></div></div>
+        <div class="tl-content"><div class="tl-date">22.01.2026</div><div class="tl-act">АОСР №5–6 подписаны</div><div class="tl-detail">Демонтаж трапов · Установка трапов Ду100 (4 к-т)</div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot" style="background:var(--green)"></div><div class="tl-line"></div></div>
+        <div class="tl-content"><div class="tl-date">24–28.01.2026</div><div class="tl-act">Изоляция · АОСР №7 подписан</div><div class="tl-detail">116 м трубок вспен. каучука Ду114×9 мм · ОЖР записи 11–15</div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot" style="background:var(--amber)"></div><div class="tl-line"></div></div>
+        <div class="tl-content"><div class="tl-date">24.04.2026</div><div class="tl-act">Сопоставительная ведомость подписана</div><div class="tl-detail">22 позиции · снижения в пределах ПСД · подписи 3 сторон</div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot" style="background:var(--purple)"></div></div>
+        <div class="tl-content"><div class="tl-date">20.04.2026</div><div class="tl-act">КС-2 №1 подписан · ИД сформирована</div><div class="tl-detail">Итого с НДС: 2 245 022,10 ₽ · К оплате за минусом аванса: 1 265 208,41 ₽</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ TAB 1: СОСТАВ ИД ════ -->
+<div class="panel" id="p1">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-title"><i class=mi-folder></i> Пакет документов</div>
+      <span class="badge badge-ok">9/9 присутствуют</span>
+    </div>
+    <div class="doc-grid">
+      <div class="doc-item ok"><div class="dchk ok">✓</div><div class="dbody"><div class="dname">АОСР №1–7</div><div class="ddetail">14.01–28.01.2026 · Барабаш В.М., Савицкая Д.М., Еганян Г.В.</div><span class="dtag dtag-ok">7 актов · подписаны</span></div></div>
+      <div class="doc-item ok"><div class="dchk ok">✓</div><div class="dbody"><div class="dname">Исполнительные схемы</div><div class="ddetail">Схема №1 (4л.) + Схема №2 (3л.) от 29.01.2026</div><span class="dtag dtag-ok">7 листов + ВОР</span></div></div>
+      <div class="doc-item ok"><div class="dchk ok">✓</div><div class="dbody"><div class="dname">Доверенность ГАУ №148</div><div class="ddetail">Барабаш В.М. · УСК по ЗАО · до 31.12.2026</div><span class="dtag dtag-ok">Актуальна</span></div></div>
+      <div class="doc-item ok"><div class="dchk ok">✓</div><div class="dbody"><div class="dname">Доверенности АНО (×2)</div><div class="ddetail">Савицкая №1601-1-Д · Еганян №2001-5-Д</div><span class="dtag dtag-ok">Обе до 31.12.2026</span></div></div>
+      <div class="doc-item ok"><div class="dchk ok">✓</div><div class="dbody"><div class="dname">Журнал входного контроля</div><div class="ddetail">Начат 14.01.2026 · 30 листов · прошнурован</div><span class="dtag dtag-ok">Сертификаты вклеены</span></div></div>
+      <div class="doc-item ok"><div class="dchk ok">✓</div><div class="dbody"><div class="dname">Общий журнал работ №1</div><div class="ddetail">14.01.2026 · 15 записей Раздел 3 · Раздел 4, 5</div><span class="dtag dtag-ok">60 страниц · печать</span></div></div>
+      <div class="doc-item ok"><div class="dchk ok">✓</div><div class="dbody"><div class="dname">Сертификаты материалов</div><div class="ddetail">Трубы чугунные, каучук, клей K-FLEX, лента ТПЛ</div><span class="dtag dtag-ok">12 документов</span></div></div>
+      <div class="doc-item ok"><div class="dchk ok">✓</div><div class="dbody"><div class="dname">Сопоставительная ведомость</div><div class="ddetail">24.04.2026 · Савицкая, Кичков · 22 позиции</div><span class="dtag dtag-ok">3 подписи · печати</span></div></div>
+      <div class="doc-item warn"><div class="dchk warn">!</div><div class="dbody"><div class="dname">АОСР №6 — заголовок</div><div class="ddetail">Указан «Монтаж разводящих магистралей» вместо «Установка трапов» — номинальное несоответствие</div><span class="dtag dtag-warn">Некритично</span></div></div>
+    </div>
+  </div>
+  <div class="verdict"><div class="v-icon"><i class=mi-check></i></div><div><div class="v-title">Пакет ИД сформирован полностью</div><div class="v-sub">9 из 9 документов присутствуют · Все доверенности действующие · Журналы ведутся корректно · 1 некритичное замечание</div></div></div>
+</div>
+
+<!-- ════ TAB 2: КС-2 / АОСР ════ -->
+<div class="panel" id="p2">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-title"><i class=mi-link></i> Сопоставление позиций КС-2 и АОСР</div>
+      <span class="badge badge-ok">7/7 закрыты</span>
+    </div>
+    <table class="ks-table">
+      <thead><tr>
+        <th style="width:24px">№</th>
+        <th>Наименование работ</th>
+        <th>Ед.</th>
+        <th style="text-align:right">КС-2</th>
+        <th>АОСР</th>
+        <th style="text-align:right">АОСР кол-во</th>
+        <th style="text-align:center;width:40px">✓</th>
+      </tr></thead>
+      <tbody id="ks-body"></tbody>
+    </table>
+  </div>
+  <div class="verdict"><div class="v-icon"><i class=mi-check></i></div><div><div class="v-title">Все позиции КС-2 закрыты актами АОСР</div><div class="v-sub">Объёмы совпадают · Даты АОСР в пределах ОЖР (14.01–28.01) · Подписанты соответствуют доверенностям</div></div></div>
+</div>
+
+<!-- ════ TAB 3: ОБЪЁМЫ ════ -->
+<div class="panel" id="p3">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-title"><i class=mi-trend></i> Сопоставительная ведомость · план → факт</div>
+      <span class="badge badge-warn">3 отклонения · в пределах ПСД</span>
+    </div>
+    <div class="sop-hdr">
+      <span>№</span><span>Наименование</span><span>По смете</span><span>Факт</span><span>Δ</span><span>Статус</span>
+    </div>
+    <div id="sop-body"></div>
+  </div>
+  <div class="note">
+    <div class="note-title"><i class=mi-warn></i> Пояснения к отклонениям</div>
+    <div class="note-text">
+      <b>Изоляция (поз.7–8):</b> Фактическая протяжённость изолируемых участков 116 м (из 219 м проектных). Трубы Ду150 (фановый стояк) не изолируются по проекту. Снижение правомерно.<br>
+      <b>Лента (поз.10→11):</b> Лента 1.1-1-2541 заменена на армированную ТПЛ (поз.11, 174 м) согласно техкарте. Функционально эквивалентно. Добавлено к соп. ведомости.<br>
+      <b>Трубки каучук Ду159 (поз.9):</b> Новая позиция 29.4 м — изоляция Ду150 на тех.этаже по технологической карте. В пределах ПСД.
+    </div>
+  </div>
+  <div class="verdict"><div class="v-icon"><i class=mi-check></i></div><div><div class="v-title">Все отклонения не превышают объём ПСД</div><div class="v-sub">Снижения обоснованы актами АОСР · Замены материалов задокументированы · Сопоставительная ведомость подписана Заказчиком, Подрядчиком и нач. ТУ</div></div></div>
+</div>
+
+</div>
+
+<script>
+function sw(idx){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',i===idx));
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('on',i===idx));
+}
+
+const cats = [
+  {icon:'<i class=mi-doc></i>', name:'Комплектность пакета ИД', sub:'9 обязательных документов', score:9, total:9, color:'#0a0a0a', detail:'КС-2, АОСР ×7, Схемы ×7, Доверенности ×3, ЖВК, ОЖР, Серт., Соп.ведомость — все присутствуют'},
+  {icon:'<i class=mi-pen></i>', name:'Правильность подписей', sub:'Соответствие доверенностям', score:3, total:3, color:'#0a0a0a', detail:'Барабаш В.М. (дов.№148), Савицкая Д.М. (дов.№1601-1-Д), Еганян Г.В. (дов.№2001-5-Д) — все в рамках полномочий'},
+  {icon:'<i class=mi-link></i>', name:'Привязка АОСР к КС-2', sub:'7 позиций → 7 актов', score:7, total:7, color:'#0a0a0a', detail:'Каждой позиции КС-2 соответствует АОСР с совпадающим объёмом и видом работ'},
+  {icon:'<i class=mi-calendar></i>', name:'Хронология документов', sub:'ОЖР ↔ АОСР ↔ КС-2', score:4, total:4, color:'#0a0a0a', detail:'Даты АОСР (14.01–28.01) находятся внутри записей ОЖР · ЖВК открыт до начала работ · КС-2 подписан после завершения'},
+  {icon:'<i class=mi-box></i>', name:'Подтверждение материалов', sub:'Сертификаты в ЖВК и АОСР', score:4, total:4, color:'#0a0a0a', detail:'12 сертификатов/документов: трубы ГОСТ 6942-98, каучук RU C-RU.ПБ09.В.00294/21, клей K-FLEX, лента ТПЛ'},
+  {icon:'<i class=mi-chart></i>', name:'Соответствие объёмов ВОР', sub:'Сопоставительная ведомость', score:3, total:4, color:'#0a0a0a', detail:'3 отклонения — все в пределах ПСД. Снижение изоляции обосновано, замена ленты задокументирована'},
+];
+
+const catEl = document.getElementById('check-cats');
+cats.forEach(c=>{
+  const pct = Math.round(c.score/c.total*100);
+  catEl.innerHTML += `<div class="check-item">
+    <div class="ci-top">
+      <div class="ci-left">
+        <div class="ci-icon" style="background:${c.color}18;border:1px solid ${c.color}30">${c.icon}</div>
+        <div><div class="ci-name">${c.name}</div><div class="ci-sub">${c.sub}</div></div>
+      </div>
+      <div class="ci-right">
+        <div class="ci-score" style="color:${c.color}">${c.score}/${c.total}</div>
+        <div class="ci-badge" style="background:${c.color}15;color:${c.color};border:1px solid ${c.color}30">${pct}%</div>
+      </div>
+    </div>
+    <div class="track"><div class="fill" style="width:${pct}%;background:${c.color}"></div></div>
+    <div class="ci-detail">${c.detail}</div>
+  </div>`;
+});
+
+const ksData = [
+  {n:1,name:'Разборка трубопроводов Ду100',code:'6.65-2-2',unit:'м',qty:'212,96',aosr:'АОСР №1',aqty:'212,96'},
+  {n:2,name:'Разборка трубопроводов Ду150',code:'6.65-2-3',unit:'м',qty:'26',aosr:'АОСР №3',aqty:'26'},
+  {n:3,name:'Демонтаж трапов Ду100',code:'6.65-4-5',unit:'к-т',qty:'4',aosr:'АОСР №5',aqty:'4'},
+  {n:4,name:'Прокладка труб Ду100 по стенам',code:'3.16-5-2',unit:'м',qty:'212,96',aosr:'АОСР №2',aqty:'212,96'},
+  {n:5,name:'Прокладка труб Ду150 по стенам',code:'3.16-5-3',unit:'м',qty:'26',aosr:'АОСР №4',aqty:'26'},
+  {n:6,name:'Установка трапов Ду100',code:'3.17-1-12',unit:'к-т',qty:'4',aosr:'АОСР №6',aqty:'4'},
+  {n:7,name:'Изоляция трубопроводов каучук/PE',code:'3.26-16-1',unit:'м',qty:'116',aosr:'АОСР №7',aqty:'116'},
+];
+const ksEl = document.getElementById('ks-body');
+ksData.forEach(r=>{
+  ksEl.innerHTML += `<tr>
+    <td class="td-code">${r.n}</td>
+    <td><div style="font-size:11px;font-weight:600">${r.name}</div><div class="td-code">${r.code}</div></td>
+    <td style="font-size:10px;color:var(--t2);font-family:monospace">${r.unit}</td>
+    <td class="td-num">${r.qty}</td>
+    <td><span class="aosr-tag">${r.aosr}</span></td>
+    <td class="td-num" style="color:var(--green)">${r.aqty}</td>
+    <td class="match-ok" style="text-align:center">✓</td>
+  </tr>`;
+});
+
+const sopData = [
+  {n:1,name:'Разборка Ду100',code:'6.65-2-2·100м',plan:'2,200',fact:'2,130',status:'ok',delta:'−3%'},
+  {n:2,name:'Разборка Ду150',code:'6.65-2-3·100м',plan:'0,600',fact:'0,260',status:'warn',delta:'−57%'},
+  {n:3,name:'Демонтаж трапов',code:'6.65-4-5',plan:'0,040',fact:'0,040',status:'same',delta:'—'},
+  {n:4,name:'Прокладка Ду100',code:'3.16-5-2·100м',plan:'2,200',fact:'2,130',status:'ok',delta:'−3%'},
+  {n:5,name:'Прокладка Ду150',code:'3.16-5-3·100м',plan:'0,600',fact:'0,260',status:'warn',delta:'−57%'},
+  {n:6,name:'Установка трапов',code:'3.17-1-12',plan:'4',fact:'4',status:'same',delta:'—'},
+  {n:7,name:'Изоляция (кратко)',code:'3.26-16-1·10м',plan:'21,956',fact:'11,600',status:'warn',delta:'−47%'},
+  {n:8,name:'Трубки каучук Ду114',code:'1.1-1-3124·м',plan:'230,5',fact:'92,4',status:'warn',delta:'−60%'},
+  {n:9,name:'Трубки каучук Ду159',code:'1.1-1-3124·м',plan:'0',fact:'29,4',status:'add',delta:'+новая'},
+  {n:10,name:'Лента 1.1-1-2541 (замен.)',code:'1.1-1-2541·м',plan:'329,34',fact:'0',status:'replace',delta:'→0'},
+  {n:11,name:'Лента ТПЛ армир. (новая)',code:'1.1-1-2543·м',plan:'0',fact:'174',status:'add',delta:'+новая'},
+  {n:12,name:'Клей контактный',code:'1.1-1-2544·л',plan:'3,645',fact:'1,450',status:'ok',delta:'−60%'},
+];
+
+const statusCfg={
+  'ok':{bg:'var(--greendim)',c:'var(--green)',bc:'var(--greenb)',lbl:'↓ В пределах'},
+  'same':{bg:'var(--bluedim)',c:'var(--blue)',bc:'var(--blueb)',lbl:'= Без изм.'},
+  'warn':{bg:'var(--amberdim)',c:'var(--amber)',bc:'var(--amberb)',lbl:'↓ Снижение'},
+  'add':{bg:'var(--tealdim)',c:'var(--teal)',bc:'var(--tealb)',lbl:'+ Добавлена'},
+  'replace':{bg:'var(--purpledim)',c:'var(--purple)',bc:'var(--purpleb)',lbl:'⟲ Заменена'},
+};
+const sopEl = document.getElementById('sop-body');
+sopData.forEach(r=>{
+  const cfg = statusCfg[r.status];
+  let deltaColor = r.status==='add'?'var(--teal)':r.status==='replace'?'var(--red)':r.status==='same'?'var(--t2)':'var(--amber)';
+  sopEl.innerHTML += `<div class="sop-row">
+    <div class="sop-n">${r.n}</div>
+    <div><div class="sop-name">${r.name}</div><div class="sop-code">${r.code}</div></div>
+    <div class="sop-val" style="color:var(--t2)">${r.plan}</div>
+    <div class="sop-val" style="color:${r.status==='same'?'var(--green)':r.status==='replace'?'var(--red)':r.status==='add'?'var(--teal)':'var(--t)'}">${r.fact}</div>
+    <div style="text-align:right;font-family:monospace;font-size:10px;font-weight:700;color:${deltaColor}">${r.delta}</div>
+    <div style="text-align:right"><span class="badge" style="background:${cfg.bg};color:${cfg.c};border:1px solid ${cfg.bc};font-size:8px">${cfg.lbl}</span></div>
+  </div>`;
+});
+</script>
+<!-- KAPREM BACK (embedded via Blob) -->
+<button id="kapremBack" title="Назад к презентации">← Назад</button>
+<style>
+#kapremBack{position:fixed;top:12px;right:12px;z-index:99999;
+  font-family:'Golos Text',system-ui,sans-serif;font-weight:700;font-size:13px;
+  padding:9px 15px;border-radius:10px;border:1.5px solid #f4f4f4;cursor:pointer;
+  background:rgba(255,255,255,.92);color:#0a0a0a;
+  box-shadow:none;backdrop-filter:blur(8px);
+  display:flex;align-items:center;gap:6px;transition:all .15s}
+#kapremBack:hover{border-color:#0a0a0a;color:#0a0a0a;transform:translateY(-1px)}
+@media print{#kapremBack{display:none}}
+</style>
+<script>
+(function(){
+  var b=document.getElementById('kapremBack');
+  b.addEventListener('click',function(){
+    // сообщаем родительскому окну (презентации «Буран») закрыть демо
+    try{ if(window.parent && window.parent!==window){ window.parent.postMessage('kaprem-close-demo','*'); return; } }catch(e){}
+    // запасной путь — закрыть вкладку
+    try{ window.close(); }catch(e){}
+  });
+})();
+
+;(function(){try{
+  var __reinit=function(){ if(typeof __init==='function'){ try{__init();}catch(e){} } };
+  if(document.readyState==='complete') requestAnimationFrame(__reinit);
+  window.addEventListener('load', function(){ requestAnimationFrame(__reinit); });
+}catch(e){}})();
+</script>
+<script>(function(){var R=/<i class=mi-[a-z]+><\/i>/;function fix(root){if(!root||root.nodeType!==1)return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),l=[],n;while(n=w.nextNode()){var pn=n.parentNode&&n.parentNode.tagName;if(pn==='SCRIPT'||pn==='STYLE'||pn==='TEMPLATE'||pn==='TEXTAREA')continue;if(R.test(n.nodeValue))l.push(n)}for(var i=0;i<l.length;i++){var s=document.createElement('span');s.innerHTML=l[i].nodeValue;var f=document.createDocumentFragment();while(s.firstChild)f.appendChild(s.firstChild);l[i].parentNode.replaceChild(f,l[i])}}new MutationObserver(function(m){for(var i=0;i<m.length;i++){var x=m[i];if(x.type==='characterData'){fix(x.target.parentNode)}for(var j=0;j<x.addedNodes.length;j++){var a=x.addedNodes[j];fix(a.nodeType===3?a.parentNode:a)}}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});if(document.readyState!=='loading')fix(document.body);else document.addEventListener('DOMContentLoaded',function(){fix(document.body)});})()</script>
+</body>
+</html>

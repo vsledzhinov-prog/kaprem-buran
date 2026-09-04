@@ -1,0 +1,785 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>СВПД · Автоматическая проверка ПСД</title>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#ffffff;--bg2:#fafafa;--bg3:#f4f4f4;--bg4:#ededed;
+  --b:#e4e4e4;--b2:#d0d0d0;--b3:#b4b4b4;
+  --t:#0a0a0a;--t2:#5c5c5c;--t3:#8f8f8f;
+  --teal:#0a0a0a;--teal2:#0a0a0a;
+  --blue:#0a0a0a;--cyan:#0a0a0a;
+  --green:#0a0a0a;--amber:#0a0a0a;--red:#a81f12;--purple:#0a0a0a;--orange:#0a0a0a;
+  --blue2:#0a0a0a;
+  --a1:#0a0a0a; --a2:#0a0a0a;
+}
+html,body{height:100%;background:var(--bg);color:var(--t);
+  font-family:'Golos Text',sans-serif;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;padding:7px 10px}
+
+/* ── TOP BAR ── */
+.top{width:1280px;display:flex;align-items:center;gap:10px;margin-bottom:7px;flex-shrink:0}
+.logo{font-family:'Golos Text',sans-serif;font-size:12px;font-weight:900;color:var(--teal);
+  display:flex;align-items:center;gap:7px}
+.logo-box{width:26px;height:26px;background:#0a0a0a;
+  border-radius:6px;display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:900;color:#ffffff;font-family:'JetBrains Mono',monospace}
+.top-sep{width:1px;height:18px;background:var(--b2)}
+.top-sub{font-size:9px;color:var(--t3);font-family:'JetBrains Mono',monospace}
+.top-sp{flex:1}
+.lvl-sw{display:flex;background:var(--bg2);border:1px solid var(--b2);border-radius:10px;padding:3px;gap:3px}
+.lsw{padding:5px 16px;border-radius:7px;border:none;cursor:pointer;font-family:'Golos Text',sans-serif;
+  font-size:11px;font-weight:700;transition:all .22s;display:flex;align-items:center;gap:6px;
+  background:transparent;color:var(--t3)}
+.lsw .ln{width:18px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:900;font-family:'Golos Text',sans-serif}
+.lsw.l1 .ln{background:rgba(10,10,10,0.09);color:var(--amber)}
+.lsw.l1.on{background:rgba(10,10,10,0.06);color:var(--amber);border:1px solid rgba(10,10,10,0.18)}
+.lsw.l2 .ln{background:rgba(10,10,10,0.09);color:var(--teal)}
+.lsw.l2.on{background:rgba(10,10,10,0.06);color:var(--teal);border:1px solid rgba(10,10,10,0.18)}
+
+/* ── CANVAS ── */
+.canvas{width:1280px;flex:1;min-height:0;display:flex;gap:7px}
+.lview{display:none;width:100%;flex-direction:column;gap:7px}
+.lview.on{display:flex}
+
+/* ── LEVEL HEADER ── */
+.lhdr{border-radius:11px;padding:9px 16px;display:flex;align-items:center;gap:14px;
+  flex-shrink:0;border:1px solid}
+.lhdr.l1{background:rgba(10,10,10,0.03);border-color:rgba(10,10,10,0.12)}
+.lhdr.l2{background:rgba(10,10,10,0.03);border-color:rgba(10,10,10,0.12)}
+.lh-badge{padding:4px 12px;border-radius:7px;font-family:'Golos Text',sans-serif;
+  font-size:10px;font-weight:900;border:1.5px solid}
+.lh-badge.l1{background:rgba(10,10,10,0.072);border-color:rgba(10,10,10,0.24);color:var(--amber)}
+.lh-badge.l2{background:rgba(10,10,10,0.06);border-color:rgba(10,10,10,0.21);color:var(--teal)}
+.lh-title{font-size:13px;font-weight:800;color:var(--t)}
+.lh-sub{font-size:9px;color:var(--t2);margin-top:2px}
+.lh-sp{flex:1}
+.lh-stats{display:flex;gap:12px}
+.lh-st{text-align:center}
+.lh-sv{font-size:15px;font-weight:900;font-family:'Golos Text',sans-serif}
+.lh-sl{font-size:7px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-top:1px}
+.lh-sep{width:1px;height:28px;background:var(--b2)}
+
+/* ── BODY 3 COLUMNS ── */
+.body3{flex:1;min-height:0;display:flex;gap:7px}
+
+/* PANEL base */
+.panel{background:var(--bg2);border:1px solid var(--b2);border-radius:11px;overflow:hidden;display:flex;flex-direction:column}
+.ph{padding:8px 12px 6px;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:7px;flex-shrink:0}
+.ph-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.ph-title{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;font-family:'JetBrains Mono',monospace}
+.ph-cnt{margin-left:auto;font-size:8px;color:var(--t3);font-family:'JetBrains Mono',monospace}
+
+/* ── LEFT: PSD SECTIONS LIST ── */
+.col-left{width:230px;flex-shrink:0;display:flex;flex-direction:column;gap:7px}
+
+.sections-list{flex:1;overflow-y:auto;padding:6px}
+.sec-item{background:var(--bg3);border:1.5px solid var(--b);border-radius:9px;
+  padding:8px 10px;margin-bottom:5px;cursor:pointer;transition:all .15s;position:relative}
+.sec-item:hover{border-color:var(--b3)}
+.sec-item.sel{border-color:var(--teal);background:rgba(10,10,10,0.036)}
+.sec-item.warn{border-color:rgba(10,10,10,0.24)}
+.sec-item.ok{border-color:rgba(10,10,10,0.18)}
+.sec-item.err{border-color:rgba(168,31,18,.35)}
+.si-top{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.si-icon{font-size:16px;flex-shrink:0}
+.si-code{font-size:9px;font-weight:900;font-family:'Golos Text',sans-serif;flex-shrink:0}
+.si-name{font-size:9px;font-weight:700;flex:1;min-width:0;line-height:1.3}
+.si-badge{font-size:7.5px;font-weight:700;padding:2px 5px;border-radius:4px;
+  font-family:'JetBrains Mono',monospace;flex-shrink:0}
+.si-badge.ok{background:rgba(10,10,10,0.072);color:var(--green)}
+.si-badge.warn{background:rgba(10,10,10,0.072);color:var(--amber)}
+.si-badge.err{background:rgba(168,31,18,.12);color:var(--red)}
+.si-badge.pend{background:rgba(255,255,255,.04);color:var(--t3)}
+.si-bar{height:2px;background:var(--b);border-radius:1px;margin-top:5px;overflow:hidden}
+.si-fill{height:2px;border-radius:1px;transition:width .4s}
+
+/* Mini stats panel */
+.mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:7px}
+.ms-item{background:var(--bg3);border-radius:7px;padding:6px 8px;text-align:center;border:1px solid var(--b)}
+.ms-v{font-size:16px;font-weight:900;font-family:'Golos Text',sans-serif}
+.ms-l{font-size:7px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+
+/* ── CENTER: MAIN DETAIL ── */
+.col-center{flex:1;display:flex;flex-direction:column;gap:7px}
+
+/* Checklist panel */
+.checklist-area{flex:1;overflow-y:auto;padding:8px 10px}
+.check-section{margin-bottom:12px}
+.cs-title{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:2px;
+  color:var(--t3);font-family:'JetBrains Mono',monospace;margin-bottom:7px;
+  display:flex;align-items:center;gap:6px}
+.cs-title::after{content:'';flex:1;height:1px;background:var(--b)}
+.check-item{background:var(--bg3);border:1px solid var(--b);border-radius:8px;
+  padding:7px 10px;margin-bottom:4px;display:flex;align-items:flex-start;gap:9px;transition:all .15s;cursor:pointer}
+.check-item:hover{border-color:var(--b2)}
+.check-item.pass{border-color:rgba(10,10,10,0.15);background:rgba(10,10,10,0.018)}
+.check-item.fail{border-color:rgba(168,31,18,.3);background:rgba(168,31,18,.04)}
+.check-item.warn{border-color:rgba(10,10,10,0.18);background:rgba(10,10,10,0.018)}
+.check-item.skip{opacity:.4}
+.ci-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+.ci-body{flex:1;min-width:0}
+.ci-name{font-size:9.5px;font-weight:700;margin-bottom:2px;line-height:1.3}
+.ci-desc{font-size:8px;color:var(--t2);line-height:1.4}
+.ci-ref{font-size:7.5px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin-top:3px}
+.ci-badge{font-size:8px;font-weight:700;padding:2px 7px;border-radius:5px;flex-shrink:0;
+  font-family:'JetBrains Mono',monospace}
+.ci-badge.pass{background:rgba(10,10,10,0.072);color:var(--green)}
+.ci-badge.fail{background:rgba(168,31,18,.12);color:var(--red)}
+.ci-badge.warn{background:rgba(10,10,10,0.072);color:var(--amber)}
+.ci-badge.auto{background:rgba(10,10,10,0.072);color:var(--teal)}
+.ci-badge.manual{background:rgba(10,10,10,0.06);color:var(--amber)}
+
+/* AI suggestion block */
+.ai-suggest{background:rgba(10,10,10,0.036);border:1px solid rgba(10,10,10,0.12);
+  border-radius:8px;padding:8px 11px;margin-bottom:6px;display:flex;gap:9px;align-items:flex-start}
+.as-icon{font-size:16px;flex-shrink:0}
+.as-text{font-size:9px;line-height:1.5;color:var(--t2)}
+.as-text b{color:var(--teal);display:block;margin-bottom:2px;font-size:9.5px}
+
+/* Expert input (L1) */
+.expert-bar{border-top:1px solid var(--b);padding:8px 10px;flex-shrink:0;background:var(--bg3)}
+.expert-row{display:flex;gap:7px;align-items:flex-end}
+.expert-inp{flex:1;background:var(--bg2);border:1px solid var(--b2);border-radius:7px;
+  padding:6px 9px;font-size:9.5px;color:var(--t);font-family:'Golos Text',sans-serif;
+  outline:none;resize:none;height:42px;transition:border-color .15s}
+.expert-inp:focus{border-color:var(--teal)}
+.expert-inp::placeholder{color:var(--t3)}
+.ebtn{padding:6px 12px;border-radius:7px;border:none;cursor:pointer;font-size:10px;
+  font-weight:700;font-family:'Golos Text',sans-serif;transition:all .15s}
+.ebtn.approve{background:var(--green);color:#ffffff}
+.ebtn.approve:hover{background:#0a0a0a}
+.ebtn.reject{background:rgba(168,31,18,.15);color:var(--red);border:1px solid rgba(168,31,18,.3)}
+.ebtn.reject:hover{background:rgba(168,31,18,.25)}
+.ebtn.comment{background:rgba(10,10,10,0.072);color:var(--amber);border:1px solid rgba(10,10,10,0.15)}
+
+/* Progress bar */
+.prog-bar-area{border-top:1px solid var(--b);padding:7px 10px;flex-shrink:0}
+.pba-label{display:flex;justify-content:space-between;font-size:8px;
+  font-family:'JetBrains Mono',monospace;color:var(--t3);margin-bottom:4px}
+.pba-label b{color:var(--t)}
+.pba-track{height:4px;background:var(--b);border-radius:2px;overflow:hidden}
+.pba-fill{height:4px;border-radius:2px;transition:width .5s ease}
+
+/* ── RIGHT PANEL ── */
+.col-right{width:240px;flex-shrink:0;display:flex;flex-direction:column;gap:7px}
+
+/* Timeline */
+.timeline{padding:8px 10px;overflow-y:auto;flex:1}
+.tl-item{display:flex;gap:8px;margin-bottom:10px;position:relative}
+.tl-item:not(:last-child)::before{content:'';position:absolute;left:11px;top:24px;
+  width:1px;height:calc(100% - 14px);background:var(--b2)}
+.tl-dot{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;
+  justify-content:center;font-size:10px;flex-shrink:0;border:1px solid}
+.tl-dot.ok{background:rgba(10,10,10,0.06);border-color:rgba(10,10,10,0.18)}
+.tl-dot.warn{background:rgba(10,10,10,0.06);border-color:rgba(10,10,10,0.18)}
+.tl-dot.ai{background:rgba(10,10,10,0.06);border-color:rgba(10,10,10,0.18)}
+.tl-dot.exp{background:rgba(10,10,10,0.06);border-color:rgba(10,10,10,0.18)}
+.tl-content{flex:1;min-width:0}
+.tl-who{font-size:8.5px;font-weight:700;margin-bottom:1px}
+.tl-text{font-size:8px;color:var(--t2);line-height:1.4}
+.tl-time{font-size:7px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin-top:2px}
+
+/* Norm refs */
+.norm-refs{padding:7px 10px;overflow-y:auto}
+.nr-item{display:flex;gap:7px;align-items:flex-start;padding:6px 8px;
+  background:var(--bg3);border-radius:7px;margin-bottom:4px;border:1px solid var(--b);cursor:pointer;transition:all .12s}
+.nr-item:hover{border-color:var(--b2)}
+.nr-code{font-size:8px;font-weight:700;font-family:'JetBrains Mono',monospace;
+  color:var(--teal);flex-shrink:0;white-space:nowrap}
+.nr-name{font-size:8px;color:var(--t2);line-height:1.35}
+
+/* Upgrade banner */
+.upgrade{background:rgba(10,10,10,0.048);
+  border:1px solid rgba(10,10,10,0.12);border-radius:10px;padding:9px 12px;
+  display:flex;align-items:center;gap:9px;cursor:pointer;transition:all .18s;flex-shrink:0}
+.upgrade:hover{border-color:rgba(10,10,10,0.24)}
+.ug-icon{font-size:18px;flex-shrink:0}
+.ug-text{flex:1}
+.ug-title{font-size:9.5px;font-weight:800;color:var(--teal);margin-bottom:2px}
+.ug-sub{font-size:8px;color:var(--t3);line-height:1.4}
+.ug-arrow{font-size:14px;color:var(--teal)}
+
+/* Back banner */
+.back-banner{background:rgba(10,10,10,0.03);border:1px solid rgba(10,10,10,0.12);
+  border-radius:10px;padding:9px 12px;display:flex;align-items:center;gap:9px;
+  cursor:pointer;transition:all .18s;flex-shrink:0}
+.back-banner:hover{border-color:rgba(10,10,10,0.21)}
+
+/* AI auto pipeline (L2) */
+.auto-pipeline{flex:1;overflow-y:auto;padding:8px 10px}
+.ap-stage{background:var(--bg3);border:1px solid var(--b);border-radius:9px;
+  padding:8px 11px;margin-bottom:6px;display:flex;gap:10px;align-items:flex-start}
+.ap-stage.running{border-color:rgba(10,10,10,0.24);background:rgba(10,10,10,0.024);
+  animation:pulse-teal 1.5s infinite}
+.ap-stage.done{border-color:rgba(10,10,10,0.18)}
+.ap-stage.err{border-color:rgba(168,31,18,.3);background:rgba(168,31,18,.03)}
+@keyframes pulse-teal{0%,100%{box-shadow:0 0 0 0 rgba(10,10,10,0.0)}50%{box-shadow:0 0 0 3px rgba(10,10,10,0.09)}}
+.aps-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.aps-body{flex:1;min-width:0}
+.aps-title{font-size:9.5px;font-weight:800;margin-bottom:2px}
+.aps-desc{font-size:8px;color:var(--t2);line-height:1.4}
+.aps-result{font-size:8px;font-family:'JetBrains Mono',monospace;margin-top:4px}
+.aps-badge{font-size:8px;font-weight:700;padding:1px 6px;border-radius:4px;
+  font-family:'JetBrains Mono',monospace;flex-shrink:0;align-self:flex-start;margin-top:2px}
+.aps-badge.auto{background:rgba(10,10,10,0.072);color:var(--teal)}
+.aps-badge.ok{background:rgba(10,10,10,0.072);color:var(--green)}
+.aps-badge.err{background:rgba(168,31,18,.12);color:var(--red)}
+.aps-badge.run{background:rgba(10,10,10,0.12);color:var(--teal)}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.fi{animation:fi .2s ease both}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+</style>
+<style id="mono-skin">
+/* ── mono skin ── */
+*{border-radius:0!important;text-shadow:none!important}
+html{background:#ffffff}
+::selection{background:#0a0a0a;color:#ffffff}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#d0d0d0}::-webkit-scrollbar-track{background:transparent}
+i[class^=mi-],i[class*=" mi-"]{display:inline-block;width:1em;height:1em;vertical-align:-.15em;background:currentColor;-webkit-mask:var(--mi) center/contain no-repeat;mask:var(--mi) center/contain no-repeat;font-style:normal}
+.mi-bolt{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M13%202%204%2014h7l-1%208%209-12h-7z%22/%3E%3C/svg%3E")}
+.mi-box{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M3%207l9-4%209%204v10l-9%204-9-4z%22/%3E%3Cpath%20d=%22M3%207l9%204%209-4M12%2011v10%22/%3E%3C/svg%3E")}
+.mi-chart{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M4%2020h16M7%2017V9M12%2017V5M17%2017v-7%22/%3E%3C/svg%3E")}
+.mi-chat{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M4%204h16v12H8l-4%204z%22/%3E%3C/svg%3E")}
+.mi-check{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22m5%2012%204.5%204.5L19%207%22/%3E%3C/svg%3E")}
+.mi-clip{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%225%22%20y=%224%22%20width=%2214%22%20height=%2217%22/%3E%3Cpath%20d=%22M9%204V2h6v2M8%2010h8M8%2014h8M8%2018h5%22/%3E%3C/svg%3E")}
+.mi-cpu{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%226%22%20y=%226%22%20width=%2212%22%20height=%2212%22/%3E%3Crect%20x=%2210%22%20y=%2210%22%20width=%224%22%20height=%224%22/%3E%3Cpath%20d=%22M9%202v4M15%202v4M9%2018v4M15%2018v4M2%209h4M2%2015h4M18%209h4M18%2015h4%22/%3E%3C/svg%3E")}
+.mi-drop{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M12%203s-6%207-6%2011a6%206%200%200%200%2012%200c0-4-6-11-6-11z%22/%3E%3C/svg%3E")}
+.mi-eye{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M2%2012s4-7%2010-7%2010%207%2010%207-4%207-10%207S2%2012%202%2012z%22/%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%223%22/%3E%3C/svg%3E")}
+.mi-gov{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M3%2021h18M4%2010h16L12%204zM6%2010v8M10%2010v8M14%2010v8M18%2010v8%22/%3E%3C/svg%3E")}
+.mi-mail{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%223%22%20y=%225%22%20width=%2218%22%20height=%2214%22/%3E%3Cpath%20d=%22m3%207%209%206%209-6%22/%3E%3C/svg%3E")}
+.mi-money{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%222%22%20y=%226%22%20width=%2220%22%20height=%2212%22/%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%223%22/%3E%3Cpath%20d=%22M6%2010v4M18%2010v4%22/%3E%3C/svg%3E")}
+.mi-pen{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M4%2020h4L19%209l-4-4L4%2016z%22/%3E%3Cpath%20d=%22M13%207l4%204%22/%3E%3C/svg%3E")}
+.mi-rocket{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M12%202c4%203%205%208%205%2012l-5%204-5-4c0-4%201-9%205-12z%22/%3E%3Cpath%20d=%22M7%2014l-3%204%204-1M17%2014l3%204-4-1%22/%3E%3C/svg%3E")}
+.mi-ruler{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M3%2017%2017%203l4%204L7%2021z%22/%3E%3Cpath%20d=%22m14%206%201.5%201.5M11%209l1.5%201.5M8%2012l1.5%201.5%22/%3E%3C/svg%3E")}
+.mi-search{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2210.5%22%20cy=%2210.5%22%20r=%226.5%22/%3E%3Cpath%20d=%22M15.5%2015.5%2021%2021%22/%3E%3C/svg%3E")}
+.mi-send{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M4%2012V20h16v-8M12%2015V3M7%208l5-5%205%205%22/%3E%3C/svg%3E")}
+.mi-tag{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M3%2012V3h9l9%209-9%209z%22/%3E%3Cpath%20d=%22M7%207h.5%22/%3E%3C/svg%3E")}
+.mi-thermo{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M10%204a2%202%200%200%201%204%200v10a4%204%200%201%201-4%200z%22/%3E%3Cpath%20d=%22M12%209v6%22/%3E%3C/svg%3E")}
+.mi-user{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2212%22%20cy=%228%22%20r=%224%22/%3E%3Cpath%20d=%22M4%2021a8%208%200%200%201%2016%200%22/%3E%3C/svg%3E")}
+.mi-warn{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M12%203%202%2021h20z%22/%3E%3Cpath%20d=%22M12%2010v5M12%2018v.5%22/%3E%3C/svg%3E")}
+.mi-wrench{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M14%206a4%204%200%200%201%204-4l-2.5%202.5%201%203%203%201L22%206a4%204%200%200%201-5.5%205.5L7%2021l-4-4%209.5-9.5A4%204%200%200%201%2014%206z%22/%3E%3C/svg%3E")}
+.mi-x{--mi:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%22M6%206l12%2012M18%206%206%2018%22/%3E%3C/svg%3E")}</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top">
+  <div class="logo"><div class="logo-box">СВ</div>СВПД</div>
+  <div class="top-sep"></div>
+  <div style="font-size:8px;color:var(--teal);font-family:'JetBrains Mono',monospace;background:rgba(10,10,10,0.048);border:1px solid rgba(10,10,10,0.12);padding:3px 9px;border-radius:6px">Заказчик: ФКР Москвы</div>
+  <div style="font-size:8px;color:var(--t3);font-family:'JetBrains Mono',monospace;background:rgba(255,255,255,.03);border:1px solid var(--b2);padding:3px 9px;border-radius:6px">Проектировщик: ООО «РЭО Сервис Плюс»</div>
+  <div class="top-sep"></div>
+  <div class="top-sub">Автоматическая валидация ПСД · ФКР Москвы — Заказчик · ООО «РЭО Сервис Плюс» — Проектировщик</div>
+  <div class="top-sp"></div>
+  <div class="lvl-sw" style="display:none">
+    <button class="lsw l1 on" id="btn1" onclick="setLevel(1)">
+      <div class="ln">1</div> Экспертная проверка
+    </button>
+    <span style="color:var(--t3);padding:0 2px;font-size:14px;display:flex;align-items:center">›</span>
+    <button class="lsw l2" id="btn2" onclick="setLevel(2)">
+      <div class="ln">2</div> Автоматическая проверка
+    </button>
+  </div>
+</div>
+
+<div class="canvas">
+
+<!-- ════════════════ LEVEL 1 ════════════════ -->
+<div class="lview on" id="v1">
+
+  <div class="lhdr l1 fi">
+    <div class="lh-badge l1">Авто</div>
+    <div>
+      <div class="lh-title">Автоматическая проверка ПСД</div>
+      <div class="lh-sub">Система автоматически анализирует ПСД, формирует чек-лист и выявляет замечания по разделам.</div>
+    </div>
+    <div class="lh-sp"></div>
+    <div class="lh-stats">
+      <div class="lh-st"><div class="lh-sv" style="color:var(--teal)">от 30 минут</div><div class="lh-sl">время проверки</div></div>
+      <div class="lh-sep"></div>
+      <div class="lh-st"><div class="lh-sv" style="color:var(--teal)">95%</div><div class="lh-sl">авто-проверок</div></div>
+      <div class="lh-sep"></div>
+      <div class="lh-st"><div class="lh-sv" style="color:var(--green)">−65%</div><div class="lh-sl">замечаний</div></div>
+    </div>
+  </div>
+
+  <div class="body3">
+
+    <!-- LEFT: SECTIONS -->
+    <div class="col-left">
+      <div class="panel" style="flex:1;min-height:0">
+        <div class="ph">
+          <div class="ph-dot" style="background:var(--amber)"></div>
+          <div class="ph-title" style="color:var(--amber)">Разделы ПСД</div>
+          <div class="ph-cnt" id="l1_secCnt">8 разделов</div>
+        </div>
+        <div class="sections-list" id="l1_secList"></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><div class="ph-dot" style="background:var(--teal)"></div>
+          <div class="ph-title" style="color:var(--teal)">Общий статус</div></div>
+        <div class="mini-stats">
+          <div class="ms-item"><div class="ms-v" style="color:var(--red)" id="l1_mErr">5</div><div class="ms-l">Замечаний</div></div>
+          <div class="ms-item"><div class="ms-v" style="color:var(--amber)" id="l1_mWarn">8</div><div class="ms-l">На проверке</div></div>
+          <div class="ms-item"><div class="ms-v" style="color:var(--green)" id="l1_mOk">12</div><div class="ms-l">Пройдено</div></div>
+          <div class="ms-item"><div class="ms-v" style="color:var(--teal)" id="l1_mAuto">60%</div><div class="ms-l">Авто</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER: CHECKLIST -->
+    <div class="col-center">
+      <div class="panel" style="flex:1;min-height:0;display:flex;flex-direction:column">
+        <div class="ph">
+          <div class="ph-dot" style="background:var(--purple)"></div>
+          <div class="ph-title" style="color:var(--purple)" id="l1_cTitle">Раздел АР · Архитектурные решения</div>
+          <div class="ph-cnt" id="l1_cSub">ПКРД-001837-25-АР · 8 листов</div>
+        </div>
+
+        <!-- AI suggestion -->
+        <div style="padding:8px 10px 0;flex-shrink:0">
+          <div class="ai-suggest fi" id="l1_aiSuggest">
+            <div class="as-icon"><i class=mi-cpu></i></div>
+            <div class="as-text">
+              <b>ИИ-ассистент · Предварительный анализ раздела АР</b>
+              Обнаружено несоответствие: на листе 6 (план фасада 1–29) отметки этажей не соответствуют данным технического обследования (ТО). Высота этажа по АР: 2,8 м, по ТО: 2,76 м. Требует уточнения по разделу.
+            </div>
+          </div>
+        </div>
+
+        <div class="checklist-area" id="l1_checklist"></div>
+
+        <div class="prog-bar-area">
+          <div class="pba-label"><span>Проверка раздела</span><b id="l1_pPct">64%</b></div>
+          <div class="pba-track"><div class="pba-fill" id="l1_pFill" style="width:64%;background:var(--amber)"></div></div>
+        </div>
+        <div class="expert-bar">
+          <div style="font-size:8px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin-bottom:5px">
+            Смирнова Е.В. · Специалист технического контроля · ФКР Москвы
+          </div>
+          <div class="expert-row">
+            <textarea class="expert-inp" placeholder="Замечание к разделу…" id="l1_expInp"></textarea>
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <button class="ebtn approve" onclick="expertDecision('approve')">✓ Согласовать</button>
+              <button class="ebtn reject" onclick="expertDecision('reject')">✗ Замечание</button>
+              <button class="ebtn comment" onclick="expertDecision('comment')"><i class=mi-chat></i> Запрос</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="col-right">
+      <div class="panel" style="flex:1;min-height:0">
+        <div class="ph"><div class="ph-dot" style="background:var(--purple)"></div>
+          <div class="ph-title" style="color:var(--purple)">История</div></div>
+        <div class="timeline" id="l1_timeline"></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><div class="ph-dot" style="background:var(--teal)"></div>
+          <div class="ph-title" style="color:var(--teal)">НТД · Нормативная база</div></div>
+        <div class="norm-refs" id="l1_normRefs"></div>
+      </div>
+      <div class="upgrade fi" onclick="setLevel(2)" style="display:none">
+        <div class="ug-icon"><i class=mi-rocket></i></div>
+        <div class="ug-text">
+          <div class="ug-title">Перейти к Уровню 2</div>
+          <div class="ug-sub">Полная автоматизация — формируется только протокол</div>
+        </div>
+        <div class="ug-arrow">›</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════ LEVEL 2 ════════════════ -->
+<div class="lview" id="v2">
+
+  <div class="lhdr l2 fi">
+    <div class="lh-badge l2">Уровень 2</div>
+    <div>
+      <div class="lh-title">Автоматическая проверка ПСД · ИИ-система · Специалист ФКР получает протокол</div>
+      <div class="lh-sub">95% проверок выполняются автономно. Формируется готовый протокол. Протокол формируется автоматически как предварительное заключение.</div>
+    </div>
+    <div class="lh-sp"></div>
+    <div class="lh-stats">
+      <div class="lh-st"><div class="lh-sv" style="color:var(--teal)">4–8 часов</div><div class="lh-sl">срок проверки</div></div>
+      <div class="lh-sep"></div>
+      <div class="lh-st"><div class="lh-sv" style="color:var(--teal)">95%</div><div class="lh-sl">авто-проверок</div></div>
+      <div class="lh-sep"></div>
+      <div class="lh-st"><div class="lh-sv" style="color:var(--green)">−90%</div><div class="lh-sl">замечаний</div></div>
+    </div>
+  </div>
+
+  <div class="body3">
+
+    <!-- LEFT: SECTIONS L2 -->
+    <div class="col-left">
+      <div class="panel" style="flex:1;min-height:0">
+        <div class="ph">
+          <div class="ph-dot" style="background:var(--teal);animation:blink 1.2s infinite"></div>
+          <div class="ph-title" style="color:var(--teal)">Авто-проверка разделов</div>
+          <div class="ph-cnt" id="l2_secCnt">8 / 8</div>
+        </div>
+        <div class="sections-list" id="l2_secList"></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><div class="ph-dot" style="background:var(--teal)"></div>
+          <div class="ph-title" style="color:var(--teal)">Итог · Авто</div></div>
+        <div class="mini-stats">
+          <div class="ms-item"><div class="ms-v" style="color:var(--red)" id="l2_mErr">2</div><div class="ms-l">Критических</div></div>
+          <div class="ms-item"><div class="ms-v" style="color:var(--amber)" id="l2_mWarn">3</div><div class="ms-l">Предупрежд.</div></div>
+          <div class="ms-item"><div class="ms-v" style="color:var(--green)" id="l2_mOk">21</div><div class="ms-l">Пройдено</div></div>
+          <div class="ms-item"><div class="ms-v" style="color:var(--teal)" id="l2_mAuto">95%</div><div class="ms-l">Авто</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER: AUTO PIPELINE -->
+    <div class="col-center">
+      <div class="panel" style="flex:1;min-height:0;display:flex;flex-direction:column">
+        <div class="ph">
+          <div class="ph-dot" style="background:var(--teal);animation:blink 1s infinite"></div>
+          <div class="ph-title" style="color:var(--teal)">Авто-пайплайн · ПСД Тюленева 3 · ПКРД-001837-25</div>
+          <div class="ph-cnt" id="l2_pct">Готово · 95% авто</div>
+        </div>
+
+        <!-- AI banner -->
+        <div style="padding:8px 10px 0;flex-shrink:0">
+          <div style="background:rgba(10,10,10,0.036);border:1px solid rgba(10,10,10,0.12);border-radius:8px;
+            padding:8px 11px;display:flex;align-items:center;gap:9px">
+            <span style="font-size:18px"><i class=mi-cpu></i></span>
+            <div>
+              <div style="font-size:9.5px;font-weight:800;color:var(--teal);margin-bottom:2px">
+                СВПД · Авто-анализ завершён · 2 критических замечания требуют устранения
+              </div>
+              <div style="font-size:8px;color:var(--t2)">
+                Рекомендация: устранить замечания по разделам КР и СМ. Остальные разделы готовы.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="auto-pipeline" id="l2_pipeline"></div>
+
+        <div class="prog-bar-area">
+          <div class="pba-label"><span>Авто-проверка ПСД завершена</span><b id="l2_pPct">100%</b></div>
+          <div class="pba-track"><div class="pba-fill" id="l2_pFill" style="width:100%;background:var(--teal2)"></div></div>
+        </div>
+
+        <div style="padding:8px 10px;border-top:1px solid var(--b);display:flex;gap:6px;flex-shrink:0">
+          <button class="ebtn approve" style="flex:1" onclick="alert('Протокол автоматически сформирован')">
+            <i class=mi-send></i> Сформировать протокол
+          </button>
+          <button class="ebtn comment" onclick="alert('Уведомление направлено подрядчику')">
+            <i class=mi-mail></i> Запрос подрядчику
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: L2 -->
+    <div class="col-right">
+      <div class="panel" style="flex:1;min-height:0">
+        <div class="ph"><div class="ph-dot" style="background:var(--teal)"></div>
+          <div class="ph-title" style="color:var(--teal)">Авто-протокол</div></div>
+        <div class="timeline" id="l2_timeline"></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><div class="ph-dot" style="background:var(--blue)"></div>
+          <div class="ph-title" style="color:var(--blue)">База типовых замечаний</div></div>
+        <div class="norm-refs" id="l2_normRefs"></div>
+      </div>
+      <div class="back-banner fi" onclick="setLevel(1)">
+        <div class="ug-icon" style="font-size:16px">←</div>
+        <div class="ug-text">
+          <div class="ug-title" style="color:var(--amber)">Вернуться к Уровню 1</div>
+          <div class="ug-sub">Автоматическая проверка</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /canvas -->
+
+<script>
+// ══════════ DATA ══════════
+
+const SECTIONS = [
+  { id:'ar',  code:'АР', icon:'<i class=mi-gov></i>', name:'Архитектурные решения',     sheets:8,  status:'warn', pct:64, norm:'ГОСТ Р 21.1101' },
+  { id:'kr',  code:'КР', icon:'<i class=mi-wrench></i>', name:'Конструктивные решения',     sheets:12, status:'err',  pct:45, norm:'СП 20.13330' },
+  { id:'vk',  code:'ВК', icon:'<i class=mi-drop></i>', name:'Водоснабжение и канализация',sheets:6,  status:'ok',   pct:100, norm:'СП 30.13330' },
+  { id:'ov',  code:'ОВ', icon:'<i class=mi-thermo></i>', name:'Отопление и вентиляция',    sheets:5,  status:'ok',   pct:100, norm:'СП 60.13330' },
+  { id:'eo',  code:'ЭО', icon:'<i class=mi-bolt></i>', name:'Электрооборудование',        sheets:4,  status:'warn', pct:72, norm:'ПУЭ 7-е изд.' },
+  { id:'sm',  code:'СМ', icon:'<i class=mi-money></i>', name:'Сметная документация',       sheets:0,  status:'err',  pct:38, norm:'МДС 81-35' },
+  { id:'pos', code:'ПОС',icon:'<i class=mi-clip></i>', name:'Проект организации стр-ва',  sheets:7,  status:'ok',   pct:100, norm:'СП 48.13330' },
+  { id:'to',  code:'ТО', icon:'<i class=mi-search></i>', name:'Тех. обследование / ДВ',     sheets:10, status:'ok',   pct:100, norm:'ГОСТ 31937' },
+];
+
+const CHECKLIST = {
+  ar: [
+    { cat:'Комплектность',items:[
+      { n:'Состав раздела по Постановлению №87',  desc:'Наличие всех подразделов: ПЗ, чертежи, спецификации', ref:'Пост. Правительства №87, разд. 3', mode:'auto', status:'pass' },
+      { n:'Перечень листов соответствует содержанию', desc:'Все листы из штампа присутствуют в файле', ref:'ГОСТ Р 21.1101-2013 п.5.6', mode:'auto', status:'pass' },
+      { n:'Наличие штампов и подписей ГИП',       desc:'Рябчун А.Н. (ГИП ООО «РЭО Сервис Плюс») подписал все листы раздела',      ref:'ГОСТ Р 21.1101-2013 п.5.10', mode:'auto', status:'warn', detail:'Лист 6 — подпись ГИП отсутствует' },
+    ]},
+    { cat:'Соответствие нормам',items:[
+      { n:'Отметки этажей соответствуют ТО',      desc:'Сверка высоты этажей в АР с данными тех. обследования', ref:'СП 54.13330.2022 п.6.1', mode:'auto', status:'fail', detail:'АР: h=2.80м · ТО: h=2.76м · расхождение 40мм' },
+      { n:'Серия дома П-44 — типовые узлы',        desc:'Применение типовых узлов серии П-44 для КМ', ref:'Альбом типовых узлов П-44', mode:'manual', status:'pass' },
+      { n:'Цветовое решение по колористическому паспорту', desc:'Соответствие палитры утверждённому паспорту', ref:'ПП Москвы №1138-ПП', mode:'auto', status:'pass' },
+    ]},
+    { cat:'Увязка с другими разделами',items:[
+      { n:'Оконные блоки АР ↔ спецификация ВК',   desc:'Типоразмеры окон совпадают в разделах АР и ВК', ref:'ГОСТ Р 21.1101-2013 п.8', mode:'auto', status:'pass' },
+      { n:'Площади фасадов АР ↔ объёмы СМ',        desc:'Площадь оштукатуривания по АР соответствует смете', ref:'МДС 81-35.2004 п.4.6', mode:'auto', status:'warn', detail:'АР: 6 000 м² · СМ: 6 240 м² · расхождение +4%' },
+    ]},
+  ],
+  kr: [
+    { cat:'Комплектность',items:[
+      { n:'Состав раздела КР',     desc:'Наличие ПЗ, узлов, схем армирования', ref:'Пост. №87 разд. 4', mode:'auto', status:'pass' },
+      { n:'Технические условия на применение материалов', desc:'Сертификаты и ТУ прикреплены ко всем позициям', ref:'ГОСТ 27751-2014', mode:'auto', status:'fail', detail:'Отсутствуют ТУ на герметик межпанельных швов' },
+    ]},
+    { cat:'Расчёты и соответствие норм',items:[
+      { n:'Расчёт несущей способности плит',        desc:'Расчёт по нагрузкам актуализирован', ref:'СП 20.13330.2022', mode:'manual', status:'fail', detail:'Расчёт выполнен по устаревшей редакции СП 2017г.' },
+      { n:'Узлы герметизации швов',                 desc:'Узлы соответствуют серии П-44 и ПП Москвы', ref:'ПП Москвы №832-ПП', mode:'auto', status:'pass' },
+    ]},
+  ],
+};
+
+const TIMELINE_L1 = [
+  { icon:'<i class=mi-cpu></i>', cls:'ai',  who:'ИИ-ассистент',    text:'Обнаружено расхождение отметок АР/ТО на 40мм. Лист 6.', time:'10:41' },
+  { icon:'<i class=mi-warn></i>', cls:'warn',who:'Авто-проверка',    text:'Подпись ГИП отсутствует на листе 6 раздела АР.', time:'10:40' },
+  { icon:'<i class=mi-check></i>', cls:'ok',   who:'Авто-проверка',    text:'Раздел ВК: все 6 листов пройдены. Замечаний нет.', time:'10:38' },
+  { icon:'<i class=mi-user></i>', cls:'exp',  who:'Смирнова Е.В. · ФКР', text:'Пакет принят к рассмотрению. Начата проверка раздела АР.', time:'09:15' },
+  { icon:'<i class=mi-box></i>', cls:'ok',   who:'ООО «РЭО Сервис Плюс»', text:'ПСД загружена: 8 разделов, 52 листа, 127 МБ.', time:'09:00' },
+];
+
+const TIMELINE_L2 = [
+  { icon:'<i class=mi-send></i>', cls:'ok',   who:'СВПД · Авто',      text:'Протокол сформирован. Пакет готов.', time:'13:42' },
+  { icon:'<i class=mi-check></i>', cls:'ok',   who:'Авто-проверка',     text:'Разделы ВК, ОВ, ПОС, ТО: замечаний нет. Готовы.', time:'13:38' },
+  { icon:'<i class=mi-warn></i>', cls:'warn', who:'Авто-проверка СМ',  text:'Объёмы по смете: расхождение с АР +4%. Критично.', time:'13:35' },
+  { icon:'<i class=mi-x></i>', cls:'ai',   who:'Авто-проверка КР',  text:'ТУ на герметик отсутствуют. Расчёт по устар. норме.', time:'13:31' },
+  { icon:'<i class=mi-cpu></i>', cls:'ai',   who:'СВПД · Старт',      text:'Авто-анализ ПСД запущен. 8 разделов в очереди.', time:'13:00' },
+];
+
+const NORM_L1 = [
+  { code:'Пост. №87',   name:'Состав разделов проектной документации' },
+  { code:'ГОСТ 21.1101',name:'СПДС · Основные требования к документации' },
+  { code:'СП 54.13330', name:'Здания жилые многоквартирные' },
+  { code:'МДС 81-35',   name:'Методика определения сметной стоимости' },
+  { code:'ПП Москвы\n832-ПП', name:'Капитальный ремонт МКД в Москве' },
+];
+
+const NORM_L2 = [
+  { code:'Замечание №2847', name:'Типовое замечание: несоответствие ТУ материалов' },
+  { code:'Замечание №1203', name:'Расчёты по устаревшим редакциям СП' },
+  { code:'Замечание №4412', name:'Расхождение объёмов АР и СМ более 3%' },
+  { code:'Замечание №0891', name:'Отсутствие подписей ГИП на всех листах' },
+];
+
+const PIPELINE_L2 = [
+  { icon:'<i class=mi-clip></i>', title:'Проверка комплектности ПСД', desc:'8 разделов · 52 листа · состав по Пост. №87 · все разделы присутствуют', badge:'ok', result:'✓ Комплект полный. 0 замечаний.' },
+  { icon:'<i class=mi-tag></i>', title:'Классификация разделов', desc:'ML-модель определила тип каждого PDF-файла · уверенность ≥98%', badge:'ok', result:'✓ 8/8 разделов классифицированы верно.' },
+  { icon:'<i class=mi-eye></i>', title:'OCR · Распознавание чертежей и текста', desc:'Извлечены штампы, подписи, отметки, спецификации из 52 листов', badge:'ok', result:'✓ 52 листа распознаны · 98.4% точность.' },
+  { icon:'<i class=mi-search></i>', title:'Кросс-проверка объёмов АР ↔ СМ', desc:'Сравнение площадей фасадов в чертежах и локальных сметах', badge:'err', result:'<i class=mi-warn></i> АР: 6 000 м² · СМ: 6 240 м² · расхождение +4% — критично' },
+  { icon:'<i class=mi-ruler></i>', title:'Проверка нормативной базы', desc:'Сверка ссылок на СП, ГОСТ и ПП с актуальными редакциями', badge:'err', result:'<i class=mi-warn></i> СП 20.13330.2017 → устарела, актуальная ред. 2022г. (КР)' },
+  { icon:'<i class=mi-pen></i>', title:'Верификация подписей и штампов', desc:'CV-анализ подписей ГИП и ГАП на всех листах всех разделов', badge:'ok', result:'✓ 51/52 листов подписаны · Лист 6 (АР): предупреждение' },
+  { icon:'<i class=mi-chart></i>', title:'Формирование протокола', desc:'Авто-генерация протокола с перечнем замечаний', badge:'ok', result:'✓ Протокол сформирован · 2 крит. · 3 предупрежд. · пакет готов' },
+];
+
+let selSec = 'ar';
+let lvl = 1;
+
+// ══════════ RENDER ══════════
+
+function renderSections(level) {
+  const id = level===1 ? 'l1_secList' : 'l2_secList';
+  document.getElementById(id).innerHTML = SECTIONS.map(s => {
+    const col = {ok:'var(--green)',warn:'var(--amber)',err:'var(--red)'}[s.status];
+    const lbl = {ok:'✓ OK',warn:'<i class=mi-warn></i> Замечания',err:'✗ Крит.'}[s.status];
+    const isActive = level===1 && s.id===selSec;
+    return `<div class="sec-item ${s.status} ${isActive?'sel':''} fi" onclick="selectSec('${s.id}')">
+      <div class="si-top">
+        <div class="si-icon">${s.icon}</div>
+        <div class="si-code" style="color:${col}">${s.code}</div>
+        <div class="si-name">${s.name}</div>
+        <span class="si-badge ${s.status}">${lbl}</span>
+      </div>
+      <div style="font-size:7.5px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin-bottom:4px">
+        ${s.sheets ? s.sheets+' листов' : 'Файл не загружен'} · ${s.norm}
+      </div>
+      <div class="si-bar"><div class="si-fill" style="width:${s.pct}%;background:${col}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderChecklist(secId) {
+  const items = CHECKLIST[secId] || CHECKLIST.ar;
+  let h = '';
+  items.forEach(cat => {
+    h += `<div class="check-section">
+      <div class="cs-title">${cat.cat}</div>`;
+    cat.items.forEach(it => {
+      const icons = {pass:'<i class=mi-check></i>',fail:'<i class=mi-x></i>',warn:'<i class=mi-warn></i>'};
+      const labels = {pass:'Авто: ОК',fail:'Авто: Ошибка',warn:'Авто: Предупр.'};
+      const modeLbl = it.mode==='auto' ? 'Авто' : 'Эксперт';
+      const modeCls = it.mode==='auto' ? 'auto' : 'manual';
+      h += `<div class="check-item ${it.status} fi">
+        <div class="ci-icon">${icons[it.status]||'⏳'}</div>
+        <div class="ci-body">
+          <div class="ci-name">${it.n}</div>
+          <div class="ci-desc">${it.desc}</div>
+          ${it.detail ? `<div style="font-size:8px;color:${it.status==='fail'?'var(--red)':'var(--amber)'};margin-top:3px;font-family:'JetBrains Mono',monospace">→ ${it.detail}</div>` : ''}
+          <div class="ci-ref">Осн.: ${it.ref}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:3px;align-items:flex-end;flex-shrink:0">
+          <span class="ci-badge ${it.status==='pass'?'pass':it.status==='fail'?'fail':'warn'}">${labels[it.status]||'—'}</span>
+          <span class="ci-badge ${modeCls}">${modeLbl}</span>
+        </div>
+      </div>`;
+    });
+    h += `</div>`;
+  });
+  document.getElementById('l1_checklist').innerHTML = h;
+}
+
+function renderTimeline(id, data) {
+  document.getElementById(id).innerHTML = data.map(t => `
+    <div class="tl-item fi">
+      <div class="tl-dot ${t.cls}">${t.icon}</div>
+      <div class="tl-content">
+        <div class="tl-who">${t.who}</div>
+        <div class="tl-text">${t.text}</div>
+        <div class="tl-time">${t.time}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderNormRefs(id, data) {
+  document.getElementById(id).innerHTML = data.map(n => `
+    <div class="nr-item">
+      <div class="nr-code">${n.code}</div>
+      <div class="nr-name">${n.name}</div>
+    </div>`).join('');
+}
+
+function renderPipeline() {
+  document.getElementById('l2_pipeline').innerHTML = PIPELINE_L2.map((p,i) => `
+    <div class="ap-stage ${p.badge==='ok'?'done':p.badge==='err'?'err':''} fi" style="animation-delay:${i*0.05}s">
+      <div class="aps-icon">${p.icon}</div>
+      <div class="aps-body">
+        <div class="aps-title">${p.title}</div>
+        <div class="aps-desc">${p.desc}</div>
+        <div class="aps-result" style="color:${p.badge==='ok'?'var(--green)':p.badge==='err'?'var(--red)':'var(--amber)'}">${p.result}</div>
+      </div>
+      <span class="aps-badge ${p.badge}">${p.badge==='ok'?'✓ OK':p.badge==='err'?'✗ Крит.':'<i class=mi-warn></i>'}</span>
+    </div>`).join('');
+}
+
+// ══════════ INTERACTIONS ══════════
+
+function selectSec(id) {
+  selSec = id;
+  const s = SECTIONS.find(x=>x.id===id);
+  document.getElementById('l1_cTitle').textContent = `Раздел ${s.code} · ${s.name}`;
+  document.getElementById('l1_cSub').textContent = `ПКРД-001837-25-${s.code} · ${s.sheets} листов`;
+
+  // Update AI suggest
+  const suggests = {
+    ar:'Обнаружено несоответствие: на листе 6 (план фасада 1–29) отметки этажей не соответствуют данным ТО. Высота по АР: 2,80 м, по ТО: 2,76 м.',
+    kr:'Обнаружены ссылки на устаревшую редакцию СП 20.13330.2017. Актуальная редакция: СП 20.13330.2022. Отсутствуют ТУ на герметик межпанельных швов.',
+    sm:'Расхождение объёмов: площадь оштукатуривания по АР — 6 000 м², по локальной смете — 6 240 м² (+4%). Требует уточнения у проектировщика (ООО «РЭО Сервис Плюс»).',
+    eo:'Схема подключения не содержит ссылку на ТУ от Мосэнерго. Рекомендуется запросить актуальные ТУ у подрядчика.',
+    vk:'Замечаний нет. Раздел ВК полностью соответствует СП 30.13330.2022 и условиям технического задания.',
+    ov:'Замечаний нет. Теплотехнический расчёт выполнен по актуальной редакции СП 50.13330.2022.',
+    pos:'Замечаний нет. ПОС соответствует требованиям СП 48.13330.2019.',
+    to:'Замечаний нет. Дефектная ведомость оформлена по ГОСТ 31937. Данные обследования актуальны.',
+  };
+  document.getElementById('l1_aiSuggest').querySelector('.as-text').innerHTML =
+    `<b>ИИ-ассистент · Предварительный анализ раздела ${s.code}</b>${suggests[id]||suggests.ar}`;
+
+  renderSections(1);
+  renderChecklist(id);
+  const pct = s.pct;
+  document.getElementById('l1_pPct').textContent = pct+'%';
+  document.getElementById('l1_pFill').style.width = pct+'%';
+}
+
+function expertDecision(type) {
+  const inp = document.getElementById('l1_expInp');
+  const txt = inp.value || (type==='approve'?'Раздел проверен, замечания учтены.':type==='reject'?'Требуется доработка.':'Ожидаю уточнений от подрядчика.');
+  const newItem = { icon:{approve:'<i class=mi-check></i>',reject:'<i class=mi-x></i>',comment:'<i class=mi-chat></i>'}[type], cls:{approve:'ok',reject:'warn',comment:'exp'}[type],
+    who:'Смирнова Е.В. · ФКР', text:txt, time:new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}) };
+  TIMELINE_L1.unshift(newItem);
+  renderTimeline('l1_timeline', TIMELINE_L1);
+  inp.value='';
+}
+
+function setLevel(n) {
+  lvl = n;
+  document.getElementById('v1').classList.toggle('on', n===1);
+  document.getElementById('v2').classList.toggle('on', n===2);
+  document.getElementById('btn1').classList.toggle('on', n===1);
+  document.getElementById('btn2').classList.toggle('on', n===2);
+}
+
+// ══════════ INIT ══════════
+function __init(){
+  renderSections(1);
+  renderSections(2);
+  renderChecklist('ar');
+  renderTimeline('l1_timeline', TIMELINE_L1);
+  renderTimeline('l2_timeline', TIMELINE_L2);
+  renderNormRefs('l1_normRefs', NORM_L1);
+  renderNormRefs('l2_normRefs', NORM_L2);
+  renderPipeline();
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',__init);
+else __init();
+</script>
+<!-- KAPREM BACK (embedded via Blob) -->
+<button id="kapremBack" title="Назад к презентации">← Назад</button>
+<style>
+#kapremBack{position:fixed;top:12px;right:12px;z-index:99999;
+  font-family:'Golos Text',system-ui,sans-serif;font-weight:700;font-size:13px;
+  padding:9px 15px;border-radius:10px;border:1.5px solid #f4f4f4;cursor:pointer;
+  background:rgba(255,255,255,.92);color:#0a0a0a;
+  box-shadow:none;backdrop-filter:blur(8px);
+  display:flex;align-items:center;gap:6px;transition:all .15s}
+#kapremBack:hover{border-color:#0a0a0a;color:#0a0a0a;transform:translateY(-1px)}
+@media print{#kapremBack{display:none}}
+</style>
+<script>
+(function(){
+  var b=document.getElementById('kapremBack');
+  b.addEventListener('click',function(){
+    // сообщаем родительскому окну (презентации «Буран») закрыть демо
+    try{ if(window.parent && window.parent!==window){ window.parent.postMessage('kaprem-close-demo','*'); return; } }catch(e){}
+    // запасной путь — закрыть вкладку
+    try{ window.close(); }catch(e){}
+  });
+})();
+
+;(function(){try{
+  var __reinit=function(){ if(typeof __init==='function'){ try{__init();}catch(e){} } };
+  if(document.readyState==='complete') requestAnimationFrame(__reinit);
+  window.addEventListener('load', function(){ requestAnimationFrame(__reinit); });
+}catch(e){}})();
+</script>
+
+<script>(function(){var R=/<i class=mi-[a-z]+><\/i>/;function fix(root){if(!root||root.nodeType!==1)return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),l=[],n;while(n=w.nextNode()){var pn=n.parentNode&&n.parentNode.tagName;if(pn==='SCRIPT'||pn==='STYLE'||pn==='TEMPLATE'||pn==='TEXTAREA')continue;if(R.test(n.nodeValue))l.push(n)}for(var i=0;i<l.length;i++){var s=document.createElement('span');s.innerHTML=l[i].nodeValue;var f=document.createDocumentFragment();while(s.firstChild)f.appendChild(s.firstChild);l[i].parentNode.replaceChild(f,l[i])}}new MutationObserver(function(m){for(var i=0;i<m.length;i++){var x=m[i];if(x.type==='characterData'){fix(x.target.parentNode)}for(var j=0;j<x.addedNodes.length;j++){var a=x.addedNodes[j];fix(a.nodeType===3?a.parentNode:a)}}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});if(document.readyState!=='loading')fix(document.body);else document.addEventListener('DOMContentLoaded',function(){fix(document.body)});})()</script>
+</body>
+</html>
+
